@@ -1,0 +1,18 @@
+<%- include('../partials/header', { title: 'My rides' }) %>
+<div class="card">
+  <div class="row"><h1>My rides</h1><a class="button" href="/rides/new">Request a ride</a></div>
+  <% if (!rides.length) { %><p>No rides yet.</p><% } else { %>
+  <table>
+    <tr><th>#</th><th>From</th><th>To</th><th>Fare</th><th>Status</th><th>Driver</th><th></th></tr>
+    <% rides.forEach(ride => { %>
+    <tr>
+      <td><%= ride.id %></td><td><%= ride.pickup %></td><td><%= ride.dropoff %></td>
+      <td>€<%= ride.fare.toFixed(2) %></td><td><span class="status <%= ride.status %>"><%= ride.status %></span></td>
+      <td><%= ride.driver_name || '—' %></td>
+      <td><a href="/rides/<%= ride.id %>">View</a></td>
+    </tr>
+    <% }) %>
+  </table>
+  <% } %>
+</div>
+<%- include('../partials/footer') %>

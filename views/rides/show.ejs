@@ -1,0 +1,26 @@
+<%- include('../partials/header', { title: 'Ride #' + ride.id }) %>
+<div class="card narrow">
+  <h1>Ride #<%= ride.id %> <span class="status <%= ride.status %>"><%= ride.status %></span></h1>
+  <dl>
+    <dt>Rider</dt><dd><%= ride.rider_name %></dd>
+    <dt>From</dt><dd><%= ride.pickup %></dd>
+    <dt>To</dt><dd><%= ride.dropoff %></dd>
+    <dt>Fare</dt><dd>€<%= ride.fare.toFixed(2) %></dd>
+    <dt>Notes</dt><dd><%= ride.notes || '—' %></dd>
+    <dt>Driver</dt><dd><%= ride.driver_name || 'Not assigned yet' %></dd>
+    <% if (ride.plate) { %><dt>Vehicle</dt><dd><%= ride.colour %> <%= ride.make %> <%= ride.model %> · <%= ride.plate %></dd><% } %>
+    <dt>Requested</dt><dd><%= ride.created_at %></dd>
+  </dl>
+  <% if (currentUser.role === 'rider' && currentUser.id === ride.rider_id) { %>
+    <div class="actions">
+      <% if (ride.status === 'requested') { %><a class="button" href="/rides/<%= ride.id %>/edit">Edit</a><% } %>
+      <% if (['requested', 'accepted'].includes(ride.status)) { %>
+        <form method="post" action="/rides/<%= ride.id %>/cancel" class="inline"><button class="secondary">Cancel ride</button></form>
+      <% } %>
+      <% if (['requested', 'cancelled'].includes(ride.status)) { %>
+        <form method="post" action="/rides/<%= ride.id %>/delete" class="inline"><button class="danger">Delete</button></form>
+      <% } %>
+    </div>
+  <% } %>
+</div>
+<%- include('../partials/footer') %>

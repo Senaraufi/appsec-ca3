@@ -1,0 +1,18 @@
+<%- include('partials/header', { title: 'Register' }) %>
+<div class="card narrow">
+  <h1>Create an account</h1>
+  <% if (error) { %><p class="error"><%= error %></p><% } %>
+  <form method="post" action="/register">
+    <label>Name <input name="name" required></label>
+    <label>Email <input type="email" name="email" required></label>
+    <label>Password <input type="password" name="password" required></label>
+    <label>I want to
+      <select name="role">
+        <option value="rider">Ride (rider)</option>
+        <option value="driver">Drive (driver)</option>
+      </select>
+    </label>
+    <button>Register</button>
+  </form>
+</div>
+<%- include('partials/footer') %>

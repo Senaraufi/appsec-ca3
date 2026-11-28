@@ -1,0 +1,14 @@
+<%- include('partials/header', { title: 'Account' }) %>
+<div class="card narrow">
+  <h1>Account</h1>
+  <p><strong><%= currentUser.name %></strong> · <%= currentUser.email %> · <%= currentUser.role %></p>
+  <h2>Change password</h2>
+  <% if (error) { %><p class="error"><%= error %></p><% } %>
+  <% if (success) { %><p class="success"><%= success %></p><% } %>
+  <form method="post" action="/account/password">
+    <label>Current password <input type="password" name="currentPassword" required></label>
+    <label>New password <input type="password" name="newPassword" required></label>
+    <button>Update password</button>
+  </form>
+</div>
+<%- include('partials/footer') %>

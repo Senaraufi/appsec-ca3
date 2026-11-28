@@ -1,0 +1,40 @@
+<%- include('../partials/header', { title: 'Admin' }) %>
+<div class="card">
+  <h1>Admin</h1>
+  <h2>Users</h2>
+  <table>
+    <tr><th>#</th><th>Name</th><th>Email</th><th>Role</th><th>Joined</th><th></th></tr>
+    <% users.forEach(user => { %>
+    <tr>
+      <td><%= user.id %></td><td><%= user.name %></td><td><%= user.email %></td>
+      <td>
+        <form method="post" action="/admin/users/<%= user.id %>/role" class="inline">
+          <select name="role">
+            <% ['rider', 'driver', 'admin'].forEach(role => { %>
+              <option value="<%= role %>" <%= user.role === role ? 'selected' : '' %>><%= role %></option>
+            <% }) %>
+          </select>
+          <button class="small">Save</button>
+        </form>
+      </td>
+      <td><%= user.created_at %></td>
+      <td><% if (user.id !== currentUser.id) { %>
+        <form method="post" action="/admin/users/<%= user.id %>/delete" class="inline"><button class="danger small">Delete</button></form>
+      <% } %></td>
+    </tr>
+    <% }) %>
+  </table>
+  <h2>All rides</h2>
+  <table>
+    <tr><th>#</th><th>Rider</th><th>Driver</th><th>From</th><th>To</th><th>Fare</th><th>Status</th><th></th></tr>
+    <% rides.forEach(ride => { %>
+    <tr>
+      <td><a href="/rides/<%= ride.id %>"><%= ride.id %></a></td><td><%= ride.rider_name %></td><td><%= ride.driver_name || '—' %></td>
+      <td><%= ride.pickup %></td><td><%= ride.dropoff %></td><td>€<%= ride.fare.toFixed(2) %></td>
+      <td><span class="status <%= ride.status %>"><%= ride.status %></span></td>
+      <td><form method="post" action="/admin/rides/<%= ride.id %>/delete" class="inline"><button class="danger small">Delete</button></form></td>
+    </tr>
+    <% }) %>
+  </table>
+</div>
+<%- include('../partials/footer') %>

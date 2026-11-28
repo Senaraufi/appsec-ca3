@@ -1,0 +1,38 @@
+<%- include('../partials/header', { title: 'Driver dashboard' }) %>
+<div class="card">
+  <h1>Driver dashboard</h1>
+  <% if (vehicle) { %>
+    <p>Vehicle: <%= vehicle.colour %> <%= vehicle.make %> <%= vehicle.model %> · <%= vehicle.plate %> (<a href="/driver/vehicle">edit</a>)</p>
+  <% } else { %>
+    <p class="error">You need to <a href="/driver/vehicle">add your vehicle</a> before accepting rides.</p>
+  <% } %>
+  <h2>Open ride requests</h2>
+  <% if (!openRides.length) { %><p>No open requests.</p><% } else { %>
+  <table>
+    <tr><th>#</th><th>Rider</th><th>From</th><th>To</th><th>Fare</th><th></th></tr>
+    <% openRides.forEach(ride => { %>
+    <tr>
+      <td><%= ride.id %></td><td><%= ride.rider_name %></td><td><%= ride.pickup %></td><td><%= ride.dropoff %></td>
+      <td>€<%= ride.fare.toFixed(2) %></td>
+      <td><form method="post" action="/driver/rides/<%= ride.id %>/accept" class="inline"><button>Accept</button></form></td>
+    </tr>
+    <% }) %>
+  </table>
+  <% } %>
+  <h2>My rides</h2>
+  <% if (!myRides.length) { %><p>No rides yet.</p><% } else { %>
+  <table>
+    <tr><th>#</th><th>Rider</th><th>From</th><th>To</th><th>Status</th><th></th></tr>
+    <% myRides.forEach(ride => { %>
+    <tr>
+      <td><a href="/rides/<%= ride.id %>"><%= ride.id %></a></td><td><%= ride.rider_name %></td><td><%= ride.pickup %></td><td><%= ride.dropoff %></td>
+      <td><span class="status <%= ride.status %>"><%= ride.status %></span></td>
+      <td><% if (ride.status === 'accepted') { %>
+        <form method="post" action="/driver/rides/<%= ride.id %>/complete" class="inline"><button>Complete</button></form>
+      <% } %></td>
+    </tr>
+    <% }) %>
+  </table>
+  <% } %>
+</div>
+<%- include('../partials/footer') %>

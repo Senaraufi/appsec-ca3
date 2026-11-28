@@ -1,0 +1,44 @@
+const fs = require('fs');
+const path = require('path');
+const Database = require('better-sqlite3');
+
+const dbPath = process.env.DB_PATH || path.join(__dirname, '..', 'data', 'rideshare.db');
+fs.mkdirSync(path.dirname(dbPath), { recursive: true });
+
+const db = new Database(dbPath);
+db.pragma('foreign_keys = ON');
+
+db.exec(`
+CREATE TABLE IF NOT EXISTS users (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  name TEXT NOT NULL,
+  email TEXT UNIQUE NOT NULL,
+  password TEXT NOT NULL,
+  role TEXT NOT NULL CHECK (role IN ('rider', 'driver', 'admin')),
+  created_at TEXT DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS vehicles (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  driver_id INTEGER UNIQUE NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  make TEXT NOT NULL,
+  model TEXT NOT NULL,
+  plate TEXT NOT NULL,
+  colour TEXT
+);
+
+CREATE TABLE IF NOT EXISTS rides (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  rider_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  driver_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  pickup TEXT NOT NULL,
+  dropoff TEXT NOT NULL,
+  notes TEXT,
+  fare REAL NOT NULL,
+  status TEXT NOT NULL DEFAULT 'requested'
+    CHECK (status IN ('requested', 'accepted', 'completed', 'cancelled')),
+  created_at TEXT DEFAULT CURRENT_TIMESTAMP
+);
+`);
+
+module.exports = db;

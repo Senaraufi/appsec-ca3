@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= typeof title !== 'undefined' ? title + ' · ' : '' %>RideShare</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="/">RideShare</a>
+  <nav>
+    <% if (currentUser) { %>
+      <% if (currentUser.role === 'rider') { %><a href="/rides">My rides</a><a href="/rides/new">Request ride</a><% } %>
+      <% if (currentUser.role === 'driver') { %><a href="/driver">Dashboard</a><a href="/driver/vehicle">Vehicle</a><% } %>
+      <% if (currentUser.role === 'admin') { %><a href="/admin">Admin</a><% } %>
+      <a href="/account">Account</a>
+      <span class="who"><%= currentUser.name %> (<%= currentUser.role %>)</span>
+      <form method="post" action="/logout" class="inline"><button class="link">Log out</button></form>
+    <% } else { %>
+      <a href="/login">Log in</a><a href="/register">Register</a>
+    <% } %>
+  </nav>
+</header>
+<main>
