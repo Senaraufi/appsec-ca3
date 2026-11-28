@@ -12,7 +12,7 @@ router.get('/', requireRole('rider'), (req, res) => {
        LEFT JOIN users ON users.id = rides.driver_id
        WHERE rider_id = ? ORDER BY rides.created_at DESC`
     )
-    .all(req.session.user.id);
+    .all(req.user.id);
   res.render('rides/index', { rides });
 });
 
@@ -27,7 +27,7 @@ router.post('/', requireRole('rider'), (req, res) => {
   }
   const result = db
     .prepare('INSERT INTO rides (rider_id, pickup, dropoff, notes, fare) VALUES (?, ?, ?, ?, ?)')
-    .run(req.session.user.id, pickup, dropoff, notes, estimateFare(pickup, dropoff));
+    .run(req.user.id, pickup, dropoff, notes, estimateFare(pickup, dropoff));
   res.redirect(`/rides/${result.lastInsertRowid}`);
 });
 
@@ -48,7 +48,7 @@ router.get('/:id', requireLogin, (req, res) => {
 });
 
 router.get('/:id/edit', requireRole('rider'), (req, res) => {
-  const ride = db.prepare('SELECT * FROM rides WHERE id = ? AND rider_id = ?').get(req.params.id, req.session.user.id);
+  const ride = db.prepare('SELECT * FROM rides WHERE id = ? AND rider_id = ?').get(req.params.id, req.user.id);
   if (!ride) return res.status(404).render('error', { message: 'Ride not found.' });
   if (ride.status !== 'requested') {
     return res.status(400).render('error', { message: 'Only requested rides can be edited.' });
@@ -58,7 +58,7 @@ router.get('/:id/edit', requireRole('rider'), (req, res) => {
 
 router.post('/:id', requireRole('rider'), (req, res) => {
   const { pickup, dropoff, notes } = req.body;
-  const ride = db.prepare('SELECT * FROM rides WHERE id = ? AND rider_id = ?').get(req.params.id, req.session.user.id);
+  const ride = db.prepare('SELECT * FROM rides WHERE id = ? AND rider_id = ?').get(req.params.id, req.user.id);
   if (!ride) return res.status(404).render('error', { message: 'Ride not found.' });
   if (ride.status !== 'requested') {
     return res.status(400).render('error', { message: 'Only requested rides can be edited.' });
@@ -74,14 +74,14 @@ router.post('/:id', requireRole('rider'), (req, res) => {
 
 router.post('/:id/cancel', requireRole('rider'), (req, res) => {
   db.prepare(`UPDATE rides SET status = 'cancelled' WHERE id = ? AND rider_id = ? AND status IN ('requested', 'accepted')`).run(
-    req.params.id, req.session.user.id
+    req.params.id, req.user.id
   );
   res.redirect('/rides');
 });
 
 router.post('/:id/delete', requireRole('rider'), (req, res) => {
   db.prepare(`DELETE FROM rides WHERE id = ? AND rider_id = ? AND status IN ('requested', 'cancelled')`).run(
-    req.params.id, req.session.user.id
+    req.params.id, req.user.id
   );
   res.redirect('/rides');
 });

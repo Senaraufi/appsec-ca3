@@ -2,13 +2,16 @@
 <div class="card narrow">
   <h1>Account</h1>
   <p><strong><%= currentUser.name %></strong> · <%= currentUser.email %> · <%= currentUser.role %></p>
+  <p>Two-factor authentication: <strong><%= currentUser.mfa_enabled ? 'on' : 'off' %></strong> · <a href="/account/mfa">Manage</a></p>
   <h2>Change password</h2>
   <% if (error) { %><p class="error"><%= error %></p><% } %>
   <% if (success) { %><p class="success"><%= success %></p><% } %>
   <form method="post" action="/account/password">
-    <label>Current password <input type="password" name="currentPassword" required></label>
-    <label>New password <input type="password" name="newPassword" required></label>
+    <label>Current password <input type="password" name="currentPassword" autocomplete="current-password" required></label>
+    <label>New password (12+ characters) <input type="password" name="newPassword" autocomplete="new-password" minlength="12" maxlength="128" required></label>
     <button>Update password</button>
   </form>
+  <h2>Sessions</h2>
+  <form method="post" action="/logout/all"><button class="secondary">Log out of all devices</button></form>
 </div>
 <%- include('partials/footer') %>

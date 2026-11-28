@@ -41,4 +41,15 @@ CREATE TABLE IF NOT EXISTS rides (
 );
 `);
 
+function addColumnIfMissing(table, column, definition) {
+  const columns = db.prepare(`PRAGMA table_info(${table})`).all().map((c) => c.name);
+  if (!columns.includes(column)) db.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${definition}`);
+}
+
+addColumnIfMissing('users', 'failed_logins', 'INTEGER NOT NULL DEFAULT 0');
+addColumnIfMissing('users', 'locked_until', 'INTEGER');
+addColumnIfMissing('users', 'mfa_secret', 'TEXT');
+addColumnIfMissing('users', 'mfa_enabled', 'INTEGER NOT NULL DEFAULT 0');
+addColumnIfMissing('users', 'session_version', 'INTEGER NOT NULL DEFAULT 0');
+
 module.exports = db;

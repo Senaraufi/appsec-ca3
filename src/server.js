@@ -1,6 +1,7 @@
+const config = require('./config');
 const app = require('./app');
 
-const port = process.env.PORT || 3000;
+const port = config.port;
 app.listen(port, () => {
   console.log(`RideShare running on http://localhost:${port}`);
 });

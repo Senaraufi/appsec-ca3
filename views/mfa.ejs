@@ -1,0 +1,26 @@
+<%- include('partials/header', { title: 'Two-factor authentication' }) %>
+<div class="card narrow">
+  <h1>Two-factor authentication</h1>
+  <% if (required) { %><p class="error">Admin accounts must enable two-factor authentication before continuing.</p><% } %>
+  <% if (error) { %><p class="error"><%= error %></p><% } %>
+  <% if (enabled) { %>
+    <p class="success">Two-factor authentication is enabled.</p>
+    <% if (currentUser.role !== 'admin') { %>
+      <h2>Disable</h2>
+      <form method="post" action="/account/mfa/disable">
+        <label>Password <input type="password" name="password" autocomplete="current-password" required></label>
+        <label>Current code <input name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required></label>
+        <button class="danger">Disable 2FA</button>
+      </form>
+    <% } %>
+  <% } else { %>
+    <p>Scan this QR code with an authenticator app (e.g. Google Authenticator, Microsoft Authenticator), then enter the 6-digit code.</p>
+    <% if (qrCode) { %><img class="qr" src="<%= qrCode %>" alt="MFA QR code" width="200" height="200"><% } %>
+    <% if (secret) { %><p>Or enter this key manually:</p><code class="secret"><%= secret %></code><% } %>
+    <form method="post" action="/account/mfa/enable">
+      <label>Code <input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required></label>
+      <button>Enable 2FA</button>
+    </form>
+  <% } %>
+</div>
+<%- include('partials/footer') %>
