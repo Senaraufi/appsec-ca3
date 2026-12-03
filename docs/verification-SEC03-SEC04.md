@@ -6,7 +6,7 @@ Working notes and evidence references for SEC-03 (Authorisation) and SEC-04 (CSR
 
 - `tests/sec03-authorisation.test.js` (`T-30` to `T-38`), `tests/sec03-admin-mfa.test.js` (`T-39`) and `tests/sec04-csrf.test.js` (`T-40` to `T-47`) start the real app on a temporary SQLite database and test it over HTTP on `127.0.0.1`. Negative tests also check that the database did not change.
 - v1 before SEC-03 (`435aee3`): SEC-03 tests **2 pass / 7 fail**. v1 before SEC-04 (`0152171`): SEC-04 tests **0 pass / 7 fail**. v1 final (`8f2fe5b`): **17 pass / 0 fail**. (v1 tests were done by claude with strict supervison).
-- v2 (`f40c17c`): `T-39` **fails**. After the fix (`ecd5cfb`): **59 pass / 0 fail** for the full suite.
+- v2 (f40c17c): T-39 fails. After the fix (ecd5cfb), run by Pixie: SEC-03/04 18 pass / 0 fail (EV-sec03-sec04-v2-run.txt), full suite 59 pass / 0 fail (EV-v2-full-run.txt).
 - Manual tests (done by me): MT-IDOR and MT-T39, each on the old and the new version.
 
 ## Verification matrix
