@@ -3,10 +3,10 @@
   <h1>My vehicle</h1>
   <% if (error) { %><p class="error"><%= error %></p><% } %>
   <form method="post" action="/driver/vehicle">
-    <label>Make <input name="make" value="<%= vehicle.make || '' %>" required></label>
-    <label>Model <input name="model" value="<%= vehicle.model || '' %>" required></label>
-    <label>Plate <input name="plate" value="<%= vehicle.plate || '' %>" required></label>
-    <label>Colour <input name="colour" value="<%= vehicle.colour || '' %>"></label>
+    <label>Make <input name="make" value="<%= vehicle.make || '' %>" minlength="2" maxlength="50" required></label>
+    <label>Model <input name="model" value="<%= vehicle.model || '' %>" minlength="1" maxlength="50" required></label>
+    <label>Plate <input name="plate" value="<%= vehicle.plate || '' %>" minlength="2" maxlength="15" required></label>
+    <label>Colour <input name="colour" value="<%= vehicle.colour || '' %>" maxlength="30"></label>
     <button>Save vehicle</button>
   </form>
   <% if (vehicle.id) { %>

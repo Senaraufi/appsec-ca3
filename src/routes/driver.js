@@ -2,9 +2,12 @@ const express = require('express');
 const db = require('../db');
 const { requireRole } = require('../middleware/auth');
 const { authoriseRide, riderNameFor } = require('../security/access');
+const { allowBodyFields, validateIdParam, validateVehicleInput } = require('../security/validation');
+const { logSecurityEvent } = require('../security/logger');
 
 const router = express.Router();
 router.use(requireRole('driver'));
+router.param('id', validateIdParam);
 
 router.get('/', (req, res) => {
   const vehicle = db.prepare('SELECT * FROM vehicles WHERE driver_id = ?').get(req.user.id);
@@ -27,7 +30,7 @@ router.get('/', (req, res) => {
   res.render('driver/index', { vehicle, openRides, myRides });
 });
 
-router.post('/rides/:id/accept', authoriseRide('accept'), (req, res) => {
+router.post('/rides/:id/accept', allowBodyFields([]), authoriseRide('accept'), (req, res) => {
   const vehicle = db.prepare('SELECT id FROM vehicles WHERE driver_id = ?').get(req.user.id);
   if (!vehicle) {
     return res.status(400).render('error', { message: 'Add your vehicle before accepting rides.' });
@@ -38,7 +41,7 @@ router.post('/rides/:id/accept', authoriseRide('accept'), (req, res) => {
   res.redirect('/driver');
 });
 
-router.post('/rides/:id/complete', authoriseRide('complete'), (req, res) => {
+router.post('/rides/:id/complete', allowBodyFields([]), authoriseRide('complete'), (req, res) => {
   db.prepare(`UPDATE rides SET status = 'completed' WHERE id = ? AND driver_id = ? AND status = 'accepted'`).run(
     req.ride.id, req.user.id
   );
@@ -50,11 +53,12 @@ router.get('/vehicle', (req, res) => {
   res.render('driver/vehicle', { vehicle, error: null });
 });
 
-router.post('/vehicle', (req, res) => {
-  const { make, model, plate, colour } = req.body;
-  if (!make || !model || !plate) {
-    return res.status(400).render('driver/vehicle', { vehicle: req.body, error: 'Make, model and plate are required.' });
+router.post('/vehicle', allowBodyFields(['make', 'model', 'plate', 'colour']), (req, res) => {
+  const { value, error } = validateVehicleInput(req.body);
+  if (error) {
+    return res.status(400).render('driver/vehicle', { vehicle: req.body, error });
   }
+  const { make, model, plate, colour } = value;
   db.prepare(
     `INSERT INTO vehicles (driver_id, make, model, plate, colour) VALUES (?, ?, ?, ?, ?)
      ON CONFLICT(driver_id) DO UPDATE SET make = excluded.make, model = excluded.model,
@@ -63,8 +67,18 @@ router.post('/vehicle', (req, res) => {
   res.redirect('/driver');
 });
 
-router.post('/vehicle/delete', (req, res) => {
-  db.prepare('DELETE FROM vehicles WHERE driver_id = ?').run(req.user.id);
+router.post('/vehicle/delete', allowBodyFields([]), (req, res) => {
+  const existing = db.prepare('SELECT id, plate FROM vehicles WHERE driver_id = ?').get(req.user.id);
+  const result = db.prepare('DELETE FROM vehicles WHERE driver_id = ?').run(req.user.id);
+  if (result.changes > 0) {
+    logSecurityEvent(req, {
+      event: 'VEHICLE_DELETED',
+      outcome: 'success',
+      targetType: 'vehicle',
+      targetId: existing ? existing.id : req.user.id,
+      details: { deletedBy: 'driver', plate: existing ? existing.plate : null },
+    });
+  }
   res.redirect('/driver');
 });
 
