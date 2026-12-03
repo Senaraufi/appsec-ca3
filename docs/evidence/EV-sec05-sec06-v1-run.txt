@@ -1,0 +1,77 @@
+✔ T-50 ride creation and editing enforce required presence, length bounds and valid text (510.1189ms)
+✔ T-51 driver vehicle validation enforces make, model, plate and colour formats (371.0427ms)
+✔ T-52 registration validates name, RFC-bounded email and blocks admin self-assignment (299.9309ms)
+✔ T-53 route :id parameters reject non-integer, zero, negative and out-of-range values with 400 (571.3983ms)
+✔ T-54 HTTP parameter pollution and unexpected extra body fields are rejected with 400 (341.3237ms)
+✔ T-55 oversized URL-encoded bodies (>16kb) and >20 parameters are rejected with 413 (313.8936ms)
+✖ T-56 single-line validators reject invisible zero-width padding and Unicode line separators (307.0796ms)
+✔ T-57 SQL injection payloads stay inert and stored XSS payloads are HTML-escaped with nosniff (344.5756ms)
+✔ T-60 unhandled server errors return a generic 500 page with a correlation ID and no stack trace (426.2459ms)
+✔ T-61 login failure/success, lockout, 403 denial, role change and deletes are recorded in security_events (698.9362ms)
+✔ T-62 passwords, MFA codes, TOTP secrets and session IDs never appear in logs (350.362ms)
+✔ T-63 SHA-256 hash chain verifies intact audit logs and detects tampering on /admin/audit (390.8706ms)
+✔ T-64 ASCII CR/LF newlines and ANSI escape codes cannot inject forged log lines (323.6857ms)
+✖ T-65 logger strips Unicode line/BiDi controls and recursively redacts nested secrets and otpauth URIs (35.7038ms)
+✖ T-66 blocked attempts to demote or delete the last admin are recorded in security_events (358.0736ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 12
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3140.1958
+
+✖ failing tests:
+
+test at tests/sec05-input-validation.test.js:151:1
+✖ T-56 single-line validators reject invisible zero-width padding and Unicode line separators (307.0796ms)
+  AssertionError [ERR_ASSERTION]: invisible U+200B padding bypassed minimum length check
+  
+  302 !== 400
+  
+      at TestContext.<anonymous> (<repo-v2>/tests/sec05-input-validation.test.js:159:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 302,
+    expected: 400,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/sec06-error-logging.test.js:171:1
+✖ T-65 logger strips Unicode line/BiDi controls and recursively redacts nested secrets and otpauth URIs (35.7038ms)
+  AssertionError [ERR_ASSERTION]: U+202E Right-to-Left Override was not stripped
+      at TestContext.<anonymous> (<repo-v2>/tests/sec06-error-logging.test.js:185:12)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/sec06-error-logging.test.js:204:1
+✖ T-66 blocked attempts to demote or delete the last admin are recorded in security_events (358.0736ms)
+  AssertionError [ERR_ASSERTION]: attempt to demote the last admin was not logged in security_events
+      at TestContext.<anonymous> (<repo-v2>/tests/sec06-error-logging.test.js:218:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
