@@ -1,0 +1,171 @@
+✔ T-01 passwords are stored as salted Argon2id hashes (602.234542ms)
+✔ T-02 password policy rejects short, listed-common and personal passwords (192.348291ms)
+✖ T-03 password policy rejects trivial variants of common passwords (310.775583ms)
+✔ T-04 login gives the same response for unknown email, wrong password and locked account (275.043542ms)
+✔ T-05 account locks after 5 wrong passwords sent one at a time (387.056791ms)
+✖ T-06 account lockout also holds when guesses are sent in parallel (257.959834ms)
+✔ T-07 admins cannot use admin functions until MFA is enrolled (192.361292ms)
+✔ T-08 MFA login needs a correct code, and password alone gives no access (199.334458ms)
+✖ T-09 MFA guess limit cannot be reset by entering the password again (254.739042ms)
+✖ T-10 a TOTP code works only once (302.505ms)
+✖ T-11 current password cannot be brute forced from a hijacked session (1309.705834ms)
+✔ T-12 password change works for the owner (571.343166ms)
+✖ T-13 enabling MFA requires the account password (436.256542ms)
+✔ T-14 login is rate limited per IP across different accounts (701.223584ms)
+✔ T-20 session cookie is HttpOnly and SameSite=Strict, and authenticated pages are not cached (593.603541ms)
+✔ T-21 session ID changes at login, MFA and password change, and the old ID stops working (263.003583ms)
+✔ T-22 a copied cookie is rejected after logout (210.167958ms)
+✖ T-23 a request in flight during logout does not bring the session back (229.718292ms)
+✔ T-24 idle sessions expire on the server, and activity keeps them alive (8778.229666ms)
+✔ T-25 sessions hit the absolute limit even while active (3746.145875ms)
+✔ T-26 password change and "log out of all devices" end other sessions (301.407291ms)
+✔ T-27 an admin changing a role ends that user's sessions (215.802459ms)
+✔ T-28 a cookie with a modified signature is rejected (189.664625ms)
+✔ T-29 the app refuses to start with a missing or placeholder session secret (187.195667ms)
+ℹ tests 24
+ℹ suites 0
+ℹ pass 17
+ℹ fail 7
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 14821.776583
+
+✖ failing tests:
+
+test at tests/sec01-authentication.test.js:28:1
+✖ T-03 password policy rejects trivial variants of common passwords (310.775583ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + [
+  +   'Password1234!',
+  +   'P@ssword12345',
+  +   'iloveyou12345',
+  +   'Qwerty1234567',
+  +   'bbbbbbbbbbbb',
+  +   'RideShare2027!'
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (<repo-v2>/tests/sec01-authentication.test.js:33:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'Password1234!', 'P@ssword12345', 'iloveyou12345', 'Qwerty1234567', 'bbbbbbbbbbbb', 'RideShare2027!' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests/sec01-authentication.test.js:60:1
+✖ T-06 account lockout also holds when guesses are sent in parallel (257.959834ms)
+  AssertionError [ERR_ASSERTION]: a guess beyond the 5th was still evaluated and succeeded
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (<repo-v2>/tests/sec01-authentication.test.js:64:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/sec01-authentication.test.js:88:1
+✖ T-09 MFA guess limit cannot be reset by entering the password again (254.739042ms)
+  AssertionError [ERR_ASSERTION]: logged in after 8 wrong codes; account never locked
+  
+  true !== false
+  
+      at TestContext.<anonymous> (<repo-v2>/tests/sec01-authentication.test.js:99:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/sec01-authentication.test.js:102:1
+✖ T-10 a TOTP code works only once (302.505ms)
+  AssertionError [ERR_ASSERTION]: the same code was accepted a second time
+  
+  true !== false
+  
+      at TestContext.<anonymous> (<repo-v2>/tests/sec01-authentication.test.js:113:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/sec01-authentication.test.js:116:1
+✖ T-11 current password cannot be brute forced from a hijacked session (1309.705834ms)
+  AssertionError [ERR_ASSERTION]: password changed after 10 wrong guesses
+  + actual - expected
+  
+  + '$argon2id$v=19$m=19456,t=2,p=1$nSMxo6NEnX2sybM0sGAbvw$JMST7NEzeJb38w3Jj/VBsMpAtLb3iTuIZ9f/HLD8YsM'
+  - '$argon2id$v=19$m=19456,t=2,p=1$b7BCH9wO+M+ci4/SgYKhSg$Z5rj+HiAe5X2ZNRcvWejWIKOK+uZGAby/DpC4JXn2zA'
+  
+      at TestContext.<anonymous> (<repo-v2>/tests/sec01-authentication.test.js:125:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: '$argon2id$v=19$m=19456,t=2,p=1$nSMxo6NEnX2sybM0sGAbvw$JMST7NEzeJb38w3Jj/VBsMpAtLb3iTuIZ9f/HLD8YsM',
+    expected: '$argon2id$v=19$m=19456,t=2,p=1$b7BCH9wO+M+ci4/SgYKhSg$Z5rj+HiAe5X2ZNRcvWejWIKOK+uZGAby/DpC4JXn2zA',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/sec01-authentication.test.js:138:1
+✖ T-13 enabling MFA requires the account password (436.256542ms)
+  AssertionError [ERR_ASSERTION]: a hijacked session could enrol its own authenticator
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (<repo-v2>/tests/sec01-authentication.test.js:146:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/sec02-session.test.js:54:1
+✖ T-23 a request in flight during logout does not bring the session back (229.718292ms)
+  AssertionError [ERR_ASSERTION]: the logged-out session was saved again and works
+  
+  true !== false
+  
+      at TestContext.<anonymous> (<repo-v2>/tests/sec02-session.test.js:63:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

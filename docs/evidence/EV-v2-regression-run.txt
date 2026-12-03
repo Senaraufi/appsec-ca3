@@ -1,0 +1,32 @@
+✔ T-01 passwords are stored as salted Argon2id hashes (278.333333ms)
+✔ T-02 password policy rejects short, listed-common and personal passwords (188.656709ms)
+✔ T-03 password policy rejects trivial variants of common passwords (190.655583ms)
+✔ T-04 login gives the same response for unknown email, wrong password and locked account (285.285ms)
+✔ T-05 account locks after 5 wrong passwords sent one at a time (404.081458ms)
+✔ T-06 account lockout also holds when guesses are sent in parallel (278.024792ms)
+✔ T-07 admins cannot use admin functions until MFA is enrolled (195.019209ms)
+✔ T-08 MFA login needs a correct code, and password alone gives no access (203.575083ms)
+✔ T-09 MFA guess limit cannot be reset by entering the password again (252.380166ms)
+✔ T-10 a TOTP code works only once (220.482209ms)
+✔ T-11 current password cannot be brute forced from a hijacked session (290.871208ms)
+✔ T-12 password change works for the owner (277.3395ms)
+✔ T-13 enabling MFA requires the account password (274.449417ms)
+✔ T-14 login is rate limited per IP across different accounts (549.994834ms)
+✔ T-20 session cookie is HttpOnly and SameSite=Strict, and authenticated pages are not cached (263.473417ms)
+✔ T-21 session ID changes at login, MFA and password change, and the old ID stops working (264.68525ms)
+✔ T-22 a copied cookie is rejected after logout (213.299416ms)
+✔ T-23 a request in flight during logout does not bring the session back (229.159125ms)
+✔ T-24 idle sessions expire on the server, and activity keeps them alive (8735.699459ms)
+✔ T-25 sessions hit the absolute limit even while active (3743.732541ms)
+✔ T-26 password change and "log out of all devices" end other sessions (308.942792ms)
+✔ T-27 an admin changing a role ends that user's sessions (228.920084ms)
+✔ T-28 a cookie with a modified signature is rejected (195.729042ms)
+✔ T-29 the app refuses to start with a missing or placeholder session secret (193.37925ms)
+ℹ tests 24
+ℹ suites 0
+ℹ pass 24
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 14475.698375
