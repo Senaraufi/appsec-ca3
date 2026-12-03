@@ -1,6 +1,8 @@
 <%- include('../partials/header', { title: 'Admin' }) %>
 <div class="card">
   <h1>Admin</h1>
+  <% if (error) { %><p class="error"><%= error %></p><% } %>
+  <p>Changing a role or deleting a user needs your password.</p>
   <h2>Users</h2>
   <table>
     <tr><th>#</th><th>Name</th><th>Email</th><th>Role</th><th>Joined</th><th></th></tr>
@@ -14,12 +16,16 @@
               <option value="<%= role %>" <%= user.role === role ? 'selected' : '' %>><%= role %></option>
             <% }) %>
           </select>
+          <input type="password" name="password" placeholder="Your password" autocomplete="current-password" required>
           <button class="small">Save</button>
         </form>
       </td>
       <td><%= user.created_at %></td>
       <td><% if (user.id !== currentUser.id) { %>
-        <form method="post" action="/admin/users/<%= user.id %>/delete" class="inline"><button class="danger small">Delete</button></form>
+        <form method="post" action="/admin/users/<%= user.id %>/delete" class="inline">
+          <input type="password" name="password" placeholder="Your password" autocomplete="current-password" required>
+          <button class="danger small">Delete</button>
+        </form>
       <% } %></td>
     </tr>
     <% }) %>
