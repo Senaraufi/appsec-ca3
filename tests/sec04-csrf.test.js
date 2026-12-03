@@ -3,7 +3,7 @@
 // Browser behaviour (SameSite, which headers are sent) has to be checked manually.
 const { test, afterEach } = require('node:test');
 const assert = require('node:assert/strict');
-const { startApp } = require('./helper');
+const { startApp } = require('./helper-csrf');
 
 let app;
 afterEach(async () => {

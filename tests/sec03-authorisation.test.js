@@ -3,7 +3,7 @@
 // AND the database is unchanged).
 const { test, afterEach } = require('node:test');
 const assert = require('node:assert/strict');
-const { startApp, currentCode, PASSWORD } = require('./helper');
+const { startApp, currentCode, PASSWORD } = require('./helper-csrf');
 
 let app;
 afterEach(async () => {
