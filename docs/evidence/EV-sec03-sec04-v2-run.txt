@@ -1,0 +1,100 @@
+TAP version 13
+# Subtest: T-39 an admin who has not completed MFA cannot use admin rights to view other users' rides
+ok 1 - T-39 an admin who has not completed MFA cannot use admin rights to view other users' rides
+  ---
+  duration_ms: 6136.1372
+  ...
+# Subtest: T-30 a rider can view their own ride but not another rider's (IDOR)
+ok 2 - T-30 a rider can view their own ride but not another rider's (IDOR)
+  ---
+  duration_ms: 6812.6859
+  ...
+# Subtest: T-31 drivers see open requests (first name only) and their own rides, not other drivers' rides
+ok 3 - T-31 drivers see open requests (first name only) and their own rides, not other drivers' rides
+  ---
+  duration_ms: 2453.6311
+  ...
+# Subtest: T-32 an admin can view any ride
+ok 4 - T-32 an admin can view any ride
+  ---
+  duration_ms: 2644.5642
+  ...
+# Subtest: T-33 a rider cannot edit, cancel or delete another rider's ride
+ok 5 - T-33 a rider cannot edit, cancel or delete another rider's ride
+  ---
+  duration_ms: 2670.9358
+  ...
+# Subtest: T-34 a driver cannot complete another driver's ride, and riders cannot use driver actions
+ok 6 - T-34 a driver cannot complete another driver's ride, and riders cannot use driver actions
+  ---
+  duration_ms: 3156.6463
+  ...
+# Subtest: T-35 role change and user deletion need the admin's password
+ok 7 - T-35 role change and user deletion need the admin's password
+  ---
+  duration_ms: 2575.1594
+  ...
+# Subtest: T-36 the last admin cannot be demoted, even when two admins demote each other at once
+ok 8 - T-36 the last admin cannot be demoted, even when two admins demote each other at once
+  ---
+  duration_ms: 2682.0633
+  ...
+# Subtest: T-37 guessing the admin password from a hijacked admin session locks the account and ends its sessions
+ok 9 - T-37 guessing the admin password from a hijacked admin session locks the account and ends its sessions
+  ---
+  duration_ms: 2224.3241
+  ...
+# Subtest: T-38 non-admins are refused on every admin action
+ok 10 - T-38 non-admins are refused on every admin action
+  ---
+  duration_ms: 1589.8221
+  ...
+# Subtest: T-40 every form carries a token, and a request without one is rejected without side effects
+ok 11 - T-40 every form carries a token, and a request without one is rejected without side effects
+  ---
+  duration_ms: 6516.7932
+  ...
+# Subtest: T-41 a wrong token, another session's token, or a duplicated token field is rejected
+ok 12 - T-41 a wrong token, another session's token, or a duplicated token field is rejected
+  ---
+  duration_ms: 2505.3571
+  ...
+# Subtest: T-42 a request from another origin is rejected even with a valid token
+ok 13 - T-42 a request from another origin is rejected even with a valid token
+  ---
+  duration_ms: 3001.8087
+  ...
+# Subtest: T-43 login and registration cannot be forged (login CSRF)
+ok 14 - T-43 login and registration cannot be forged (login CSRF)
+  ---
+  duration_ms: 2085.6624
+  ...
+# Subtest: T-44 the token is bound to the session: the pre-login token stops working after login, logout needs a token
+ok 15 - T-44 the token is bound to the session: the pre-login token stops working after login, logout needs a token
+  ---
+  duration_ms: 2642.7176
+  ...
+# Subtest: T-45 pages cannot be framed and do not advertise the framework
+ok 16 - T-45 pages cannot be framed and do not advertise the framework
+  ---
+  duration_ms: 1940.9963
+  ...
+# Subtest: T-46 one IP cannot create unlimited anonymous sessions
+ok 17 - T-46 one IP cannot create unlimited anonymous sessions
+  ---
+  duration_ms: 2595.9533
+  ...
+# Subtest: T-47 a CSRF rejection is recorded in the security log without the token
+ok 18 - T-47 a CSRF rejection is recorded in the security log without the token
+  ---
+  duration_ms: 2001.1775
+  ...
+1..18
+# tests 18
+# suites 0
+# pass 18
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 27319.2045

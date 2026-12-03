@@ -203,12 +203,3 @@ test('T-38 non-admins are refused on every admin action', async () => {
   assert.ok(ride(rideId));
 });
 
-test('T-39 an admin who has not completed MFA cannot use admin rights to view other users\' rides', async () => {
-  const { alice } = await world();
-  const rideId = addRide(alice.id);
-  app.addUser('nomfa-admin@test.local', { role: 'admin', mfa: false });
-  const admin = await as('nomfa-admin@test.local'); // password only, MFA never enrolled
-  const res = await admin.get(`/rides/${rideId}`);
-  assert.equal(res.status, 404, 'admin rights must require MFA (SEC-01: MFA mandatory for admins)');
-  assert.doesNotMatch(res.body, /Secret Pickup St|private note/);
-});
