@@ -71,6 +71,7 @@ class Client {
     this.base = base;
     this.cookie = null;
     this.setCookie = null;
+    this.csrf = null;
   }
 
   async request(method, url, form) {
@@ -80,12 +81,16 @@ class Client {
       headers: this.cookie ? { cookie: this.cookie } : {},
       body: form ? new URLSearchParams(form) : undefined,
     });
-    const body = await res.text();
+    const raw = await res.text();
     const setCookie = res.headers.getSetCookie().find((c) => c.startsWith('rideshare.sid='));
     if (setCookie) {
       this.setCookie = setCookie;
       this.cookie = setCookie.split(';')[0];
     }
+    // Remember the CSRF token (SEC-04) and mask it in the returned body, so bodies stay comparable.
+    const token = raw.match(/name="_csrf" value="([^"]+)"/);
+    if (token) this.csrf = { cookie: this.cookie, value: token[1] };
+    const body = raw.replace(/(name="_csrf" value=")[^"]+"/g, '$1[token]"');
     return { status: res.status, location: res.headers.get('location'), headers: res.headers, body };
   }
 
@@ -93,8 +98,15 @@ class Client {
     return this.request('GET', url);
   }
 
-  post(url, form = {}) {
-    return this.request('POST', url, form);
+  // Token for the current session, loading a page if needed. Null for versions without CSRF protection.
+  async csrfToken() {
+    if (!this.csrf || this.csrf.cookie !== this.cookie) await this.get('/login');
+    return this.csrf && this.csrf.cookie === this.cookie ? this.csrf.value : null;
+  }
+
+  async post(url, form = {}) {
+    const token = await this.csrfToken();
+    return this.request('POST', url, token ? { _csrf: token, ...form } : form);
   }
 
   login(email, password = PASSWORD) {
@@ -105,6 +117,7 @@ class Client {
   clone() {
     const copy = new Client(this.base);
     copy.cookie = this.cookie;
+    copy.csrf = this.csrf;
     return copy;
   }
 

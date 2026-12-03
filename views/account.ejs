@@ -6,12 +6,12 @@
   <h2>Change password</h2>
   <% if (error) { %><p class="error"><%= error %></p><% } %>
   <% if (success) { %><p class="success"><%= success %></p><% } %>
-  <form method="post" action="/account/password">
+  <form method="post" action="/account/password"><input type="hidden" name="_csrf" value="<%= csrfToken() %>">
     <label>Current password <input type="password" name="currentPassword" autocomplete="current-password" required></label>
     <label>New password (12+ characters) <input type="password" name="newPassword" autocomplete="new-password" minlength="12" maxlength="128" required></label>
     <button>Update password</button>
   </form>
   <h2>Sessions</h2>
-  <form method="post" action="/logout/all"><button class="secondary">Log out of all devices</button></form>
+  <form method="post" action="/logout/all"><input type="hidden" name="_csrf" value="<%= csrfToken() %>"><button class="secondary">Log out of all devices</button></form>
 </div>
 <%- include('partials/footer') %>

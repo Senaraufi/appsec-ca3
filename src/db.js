@@ -39,6 +39,23 @@ CREATE TABLE IF NOT EXISTS rides (
     CHECK (status IN ('requested', 'accepted', 'completed', 'cancelled')),
   created_at TEXT DEFAULT CURRENT_TIMESTAMP
 );
+
+CREATE TABLE IF NOT EXISTS security_events (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  created_at TEXT NOT NULL,
+  event_type TEXT NOT NULL,
+  actor_id INTEGER,
+  actor_role TEXT,
+  ip TEXT,
+  method TEXT,
+  path TEXT,
+  target_type TEXT,
+  target_id TEXT,
+  outcome TEXT NOT NULL,
+  details TEXT,
+  prev_hash TEXT NOT NULL,
+  entry_hash TEXT NOT NULL
+);
 `);
 
 function addColumnIfMissing(table, column, definition) {

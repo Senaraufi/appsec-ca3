@@ -11,14 +11,14 @@
     <% if (ride.plate) { %><dt>Vehicle</dt><dd><%= ride.colour %> <%= ride.make %> <%= ride.model %> · <%= ride.plate %></dd><% } %>
     <dt>Requested</dt><dd><%= ride.created_at %></dd>
   </dl>
-  <% if (currentUser.role === 'rider' && currentUser.id === ride.rider_id) { %>
+  <% if (can.edit || can.cancel || (can.delete && currentUser.role === 'rider')) { %>
     <div class="actions">
-      <% if (ride.status === 'requested') { %><a class="button" href="/rides/<%= ride.id %>/edit">Edit</a><% } %>
-      <% if (['requested', 'accepted'].includes(ride.status)) { %>
-        <form method="post" action="/rides/<%= ride.id %>/cancel" class="inline"><button class="secondary">Cancel ride</button></form>
+      <% if (can.edit) { %><a class="button" href="/rides/<%= ride.id %>/edit">Edit</a><% } %>
+      <% if (can.cancel) { %>
+        <form method="post" action="/rides/<%= ride.id %>/cancel" class="inline"><input type="hidden" name="_csrf" value="<%= csrfToken() %>"><button class="secondary">Cancel ride</button></form>
       <% } %>
-      <% if (['requested', 'cancelled'].includes(ride.status)) { %>
-        <form method="post" action="/rides/<%= ride.id %>/delete" class="inline"><button class="danger">Delete</button></form>
+      <% if (can.delete && currentUser.role === 'rider') { %>
+        <form method="post" action="/rides/<%= ride.id %>/delete" class="inline"><input type="hidden" name="_csrf" value="<%= csrfToken() %>"><button class="danger">Delete</button></form>
       <% } %>
     </div>
   <% } %>

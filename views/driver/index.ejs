@@ -14,7 +14,7 @@
     <tr>
       <td><%= ride.id %></td><td><%= ride.rider_name %></td><td><%= ride.pickup %></td><td><%= ride.dropoff %></td>
       <td>€<%= ride.fare.toFixed(2) %></td>
-      <td><form method="post" action="/driver/rides/<%= ride.id %>/accept" class="inline"><button>Accept</button></form></td>
+      <td><form method="post" action="/driver/rides/<%= ride.id %>/accept" class="inline"><input type="hidden" name="_csrf" value="<%= csrfToken() %>"><button>Accept</button></form></td>
     </tr>
     <% }) %>
   </table>
@@ -28,7 +28,7 @@
       <td><a href="/rides/<%= ride.id %>"><%= ride.id %></a></td><td><%= ride.rider_name %></td><td><%= ride.pickup %></td><td><%= ride.dropoff %></td>
       <td><span class="status <%= ride.status %>"><%= ride.status %></span></td>
       <td><% if (ride.status === 'accepted') { %>
-        <form method="post" action="/driver/rides/<%= ride.id %>/complete" class="inline"><button>Complete</button></form>
+        <form method="post" action="/driver/rides/<%= ride.id %>/complete" class="inline"><input type="hidden" name="_csrf" value="<%= csrfToken() %>"><button>Complete</button></form>
       <% } %></td>
     </tr>
     <% }) %>

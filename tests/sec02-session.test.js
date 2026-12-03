@@ -54,6 +54,7 @@ test('T-22 a copied cookie is rejected after logout', async () => {
 test('T-23 a request in flight during logout does not bring the session back', async () => {
   const client = await loggedIn();
   const stolen = client.clone();
+  await client.csrfToken(); // fetch before cloning so token loading does not change the race timing
   const [slow, logout] = [client.clone(), client.clone()];
   // The wrong-password check takes tens of ms (Argon2), so logout completes while it is still running.
   const inFlight = slow.post('/account/password', { currentPassword: 'wrong', newPassword: 'Walnut-Sextant-88' });
@@ -100,7 +101,7 @@ test('T-27 an admin changing a role ends that user\'s sessions', async () => {
   const admin = app.client();
   await admin.login(email);
   await admin.post('/login/mfa', { code: currentCode(secret) });
-  await admin.post(`/admin/users/${app.user('rider@test.local').id}/role`, { role: 'driver' });
+  await admin.post(`/admin/users/${app.user('rider@test.local').id}/role`, { role: 'driver', password: PASSWORD });
   assert.equal(app.user('rider@test.local').role, 'driver');
   assert.equal(await rider.isLoggedIn(), false);
 });

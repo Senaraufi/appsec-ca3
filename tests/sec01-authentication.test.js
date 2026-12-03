@@ -70,7 +70,7 @@ test('T-07 admins cannot use admin functions until MFA is enrolled', async () =>
   await admin.login('admin@test.local');
   assert.equal((await admin.get('/admin')).location, '/account/mfa?required=1');
   const target = app.addUser('victim@test.local');
-  await admin.post(`/admin/users/${app.user(target.email).id}/delete`);
+  await admin.post(`/admin/users/${app.user(target.email).id}/delete`, { password: PASSWORD });
   assert.ok(app.user(target.email), 'state-changing admin route must also be blocked');
 });
 
