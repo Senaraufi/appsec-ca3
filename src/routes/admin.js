@@ -77,7 +77,16 @@ router.post(
            AND (role <> 'admin' OR @role = 'admin' OR (SELECT COUNT(*) FROM users WHERE role = 'admin') > 1)`
       )
       .run({ role: value.role, id: req.validatedId });
-    if (result.changes !== 1) return renderDashboard(res, 409, 'The last admin cannot be demoted.');
+    if (result.changes !== 1) {
+      logSecurityEvent(req, {
+        event: 'ADMIN_LAST_ADMIN_PROTECTED',
+        outcome: 'denied',
+        targetType: 'user',
+        targetId: target.id,
+        details: { action: 'demote_last_admin' },
+      });
+      return renderDashboard(res, 409, 'The last admin cannot be demoted.');
+    }
 
     revokeAllSessions(req.validatedId);
     logSecurityEvent(req, {
@@ -131,7 +140,16 @@ router.post(
            AND (role <> 'admin' OR (SELECT COUNT(*) FROM users WHERE role = 'admin') > 1)`
       )
       .run({ id: req.validatedId, self: req.user.id });
-    if (result.changes !== 1) return renderDashboard(res, 409, 'The last admin cannot be deleted.');
+    if (result.changes !== 1) {
+      logSecurityEvent(req, {
+        event: 'ADMIN_LAST_ADMIN_PROTECTED',
+        outcome: 'denied',
+        targetType: 'user',
+        targetId: target.id,
+        details: { action: 'delete_last_admin' },
+      });
+      return renderDashboard(res, 409, 'The last admin cannot be deleted.');
+    }
 
     logSecurityEvent(req, {
       event: 'USER_DELETED',

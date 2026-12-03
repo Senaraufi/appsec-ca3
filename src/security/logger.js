@@ -9,39 +9,47 @@ const GENESIS_HASH = '0'.repeat(64);
 const SENSITIVE_KEY_PATTERN =
   /password|passwd|pwd|secret|token|code|totp|mfa_secret|cookie|sid|session|authorization|hash/i;
 
-// Strips CR, LF, TAB, NUL, ANSI escapes and all C0/C1 control characters to prevent log injection.
+// Strips ASCII C0/C1 controls, ANSI escapes, Unicode line/paragraph separators (U+2028/U+2029),
+// and Unicode invisible/BiDi format controls (\p{Cf}, e.g. U+202E RLO, U+200B ZWSP) to prevent log injection & spoofing.
 function sanitiseLogString(value, maxLength = MAX_FIELD_LENGTH) {
   if (value === null || value === undefined) return null;
   const cleaned = String(value)
     .replace(/\x1B\[[0-9;]*[A-Za-z]/g, ' ')
-    .replace(/[\x00-\x1F\x7F-\x9F]+/g, ' ')
+    .replace(/[\p{Cc}\p{Cf}\u2028\u2029]+/gu, ' ')
     .replace(/\s+/g, ' ')
     .trim();
   if (!cleaned) return null;
-  // Scrub accidental Argon2 hashes or signed session cookie values even inside free-text messages.
+  // Scrub accidental Argon2 hashes, TOTP otpauth URIs, or signed session cookie values even inside free-text messages.
   const scrubbed = cleaned
     .replace(/\$argon2[A-Za-z0-9$,.=+/-]+/g, '[REDACTED_HASH]')
+    .replace(/otpauth:\/\/[^\s"']+/gi, 'otpauth://[REDACTED]')
     .replace(/rideshare\.sid=[^\s;]+/gi, 'rideshare.sid=[REDACTED]');
   return scrubbed.length > maxLength ? `${scrubbed.slice(0, maxLength)}...` : scrubbed;
 }
 
-function sanitiseDetails(details) {
-  if (!details || typeof details !== 'object') return null;
-  const clean = {};
-  for (const [rawKey, rawVal] of Object.entries(details)) {
-    const key = sanitiseLogString(rawKey, 64);
-    if (!key) continue;
-    if (SENSITIVE_KEY_PATTERN.test(key)) {
-      clean[key] = '[REDACTED]';
-    } else if (Array.isArray(rawVal)) {
-      clean[key] = rawVal.slice(0, 10).map((item) => sanitiseLogString(item, 80));
-    } else if (typeof rawVal === 'boolean' || typeof rawVal === 'number') {
-      clean[key] = rawVal;
-    } else if (rawVal !== undefined && rawVal !== null) {
-      clean[key] = sanitiseLogString(rawVal, MAX_FIELD_LENGTH);
-    }
+function sanitiseDetailValue(rawVal, depth = 0) {
+  if (rawVal === null || rawVal === undefined) return undefined;
+  if (typeof rawVal === 'boolean' || typeof rawVal === 'number') return rawVal;
+  if (Array.isArray(rawVal)) {
+    return rawVal.slice(0, 10).map((item) => (depth < 2 ? sanitiseDetailValue(item, depth + 1) : '[TRUNCATED]'));
   }
-  return Object.keys(clean).length > 0 ? JSON.stringify(clean) : null;
+  if (typeof rawVal === 'object') {
+    if (depth >= 2) return '[NESTED_OBJECT]';
+    const nested = {};
+    for (const [k, v] of Object.entries(rawVal)) {
+      const cleanKey = sanitiseLogString(k, 64);
+      if (!cleanKey) continue;
+      nested[cleanKey] = SENSITIVE_KEY_PATTERN.test(cleanKey) ? '[REDACTED]' : sanitiseDetailValue(v, depth + 1);
+    }
+    return nested;
+  }
+  return sanitiseLogString(rawVal, MAX_FIELD_LENGTH);
+}
+
+function sanitiseDetails(details) {
+  if (!details || typeof details !== 'object' || Array.isArray(details)) return null;
+  const clean = sanitiseDetailValue(details, 0);
+  return clean && Object.keys(clean).length > 0 ? JSON.stringify(clean) : null;
 }
 
 function computeEntryHash(payload) {

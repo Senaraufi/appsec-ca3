@@ -6,8 +6,9 @@ const PARAMETER_LIMIT = 20;
 // Standard CSRF token field names permitted alongside route-specific fields so SEC-04 integrates cleanly.
 const CSRF_FIELD_NAMES = new Set(['_csrf', 'csrfToken', 'csrf_token']);
 
-const SINGLE_LINE_CONTROL_CHARS = /[\x00-\x1F\x7F]/;
-const MULTILINE_CONTROL_CHARS = /[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/;
+// Rejects ASCII controls, Unicode line/paragraph separators (U+2028/U+2029), and invisible/BiDi format chars (\p{Cf}).
+const SINGLE_LINE_CONTROL_CHARS = /[\p{Cc}\p{Cf}\u2028\u2029]/u;
+const MULTILINE_CONTROL_CHARS = /[\x00-\x08\x0B\x0C\x0E-\x1F\x7F-\x9F\p{Cf}\u2028\u2029]/u;
 const HAS_ALPHANUMERIC = /[\p{L}\p{N}]/u;
 const VEHICLE_TEXT_PATTERN = /^(?=.*[\p{L}\p{N}])[\p{L}\p{N} .'-]+$/u;
 const PLATE_PATTERN = /^[A-Z0-9][A-Z0-9 -]{1,14}$/;

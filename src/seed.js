@@ -12,6 +12,8 @@ async function seed() {
   db.exec('DELETE FROM rides; DELETE FROM vehicles; DELETE FROM users;');
   const hasSessions = db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'sessions'").get();
   if (hasSessions) db.exec('DELETE FROM sessions');
+  const hasDestroyed = db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'destroyed_sessions'").get();
+  if (hasDestroyed) db.exec('DELETE FROM destroyed_sessions');
   const hasSecurityEvents = db
     .prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'security_events'")
     .get();
