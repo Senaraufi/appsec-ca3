@@ -18,4 +18,6 @@ module.exports = {
   sessionIdleTimeoutMs: minutes(process.env.SESSION_IDLE_MINUTES, 15),
   sessionAbsoluteTimeoutMs: minutes(process.env.SESSION_ABSOLUTE_MINUTES, 8 * 60),
   mfaIssuer: 'RideShare CA3',
+  // Optional, e.g. https://rideshare.example. If unset, the origin is taken from the request's Host header.
+  appOrigin: process.env.APP_ORIGIN || null,
 };

@@ -2,7 +2,7 @@
 <div class="card narrow">
   <h1><%= ride.id ? 'Edit ride #' + ride.id : 'Request a ride' %></h1>
   <% if (error) { %><p class="error"><%= error %></p><% } %>
-  <form method="post" action="<%= action %>">
+  <form method="post" action="<%= action %>"><input type="hidden" name="_csrf" value="<%= csrfToken() %>">
     <label>Pickup <input name="pickup" value="<%= ride.pickup || '' %>" minlength="2" maxlength="120" required></label>
     <label>Drop-off <input name="dropoff" value="<%= ride.dropoff || '' %>" minlength="2" maxlength="120" required></label>
     <label>Notes for driver <textarea name="notes" maxlength="500"><%= ride.notes || '' %></textarea></label>

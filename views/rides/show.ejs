@@ -15,10 +15,10 @@
     <div class="actions">
       <% if (can.edit) { %><a class="button" href="/rides/<%= ride.id %>/edit">Edit</a><% } %>
       <% if (can.cancel) { %>
-        <form method="post" action="/rides/<%= ride.id %>/cancel" class="inline"><button class="secondary">Cancel ride</button></form>
+        <form method="post" action="/rides/<%= ride.id %>/cancel" class="inline"><input type="hidden" name="_csrf" value="<%= csrfToken() %>"><button class="secondary">Cancel ride</button></form>
       <% } %>
       <% if (can.delete && currentUser.role === 'rider') { %>
-        <form method="post" action="/rides/<%= ride.id %>/delete" class="inline"><button class="danger">Delete</button></form>
+        <form method="post" action="/rides/<%= ride.id %>/delete" class="inline"><input type="hidden" name="_csrf" value="<%= csrfToken() %>"><button class="danger">Delete</button></form>
       <% } %>
     </div>
   <% } %>

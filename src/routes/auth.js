@@ -15,6 +15,7 @@ const {
   validateLoginInput,
   validateMfaCodeInput,
 } = require('../security/validation');
+const { anonymousSessionLimiter } = require('../security/csrf');
 
 const router = express.Router();
 
@@ -25,7 +26,7 @@ const MAX_MFA_ATTEMPTS = 5;
 const findUserByEmail = (email) => db.prepare('SELECT * FROM users WHERE lower(email) = ?').get(email);
 const findUserById = (id) => db.prepare('SELECT * FROM users WHERE id = ?').get(id);
 
-router.get('/register', (req, res) => {
+router.get('/register', anonymousSessionLimiter, (req, res) => {
   res.render('register', { error: null });
 });
 
@@ -66,7 +67,7 @@ router.post(
   })
 );
 
-router.get('/login', (req, res) => {
+router.get('/login', anonymousSessionLimiter, (req, res) => {
   const notice = req.query.expired ? 'Your session has ended. Please log in again.' : null;
   res.render('login', { error: null, notice });
 });

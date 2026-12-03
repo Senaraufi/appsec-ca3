@@ -5,6 +5,7 @@ const express = require('express');
 const { sessionMiddleware, loadSessionUser } = require('./security/session');
 const { BODY_LIMIT, PARAMETER_LIMIT, rejectParameterPollution } = require('./security/validation');
 const { logSecurityEvent } = require('./security/logger');
+const { csrfProtection } = require('./security/csrf');
 
 const authRoutes = require('./routes/auth');
 const rideRoutes = require('./routes/rides');
@@ -15,6 +16,14 @@ const app = express();
 
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, '..', 'views'));
+app.disable('x-powered-by');
+
+// SEC-04: the app may not be framed by any other page (clickjacking), including same-site pages.
+app.use((req, res, next) => {
+  res.set('X-Frame-Options', 'DENY');
+  res.set('Content-Security-Policy', "frame-ancestors 'none'");
+  next();
+});
 
 app.use((req, res, next) => {
   res.locals.currentUser = null;
@@ -39,6 +48,8 @@ app.use((req, res, next) => {
   });
   next();
 });
+// SEC-04: before the pollution check, so a duplicated _csrf field is a CSRF failure (403, logged).
+app.use(csrfProtection);
 app.use(rejectParameterPollution);
 
 app.get('/', (req, res) => {

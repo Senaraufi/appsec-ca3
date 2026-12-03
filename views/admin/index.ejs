@@ -13,7 +13,7 @@
     <tr>
       <td><%= user.id %></td><td><%= user.name %></td><td><%= user.email %></td>
       <td>
-        <form method="post" action="/admin/users/<%= user.id %>/role" class="inline">
+        <form method="post" action="/admin/users/<%= user.id %>/role" class="inline"><input type="hidden" name="_csrf" value="<%= csrfToken() %>">
           <select name="role">
             <% ['rider', 'driver', 'admin'].forEach(role => { %>
               <option value="<%= role %>" <%= user.role === role ? 'selected' : '' %>><%= role %></option>
@@ -25,7 +25,7 @@
       </td>
       <td><%= user.created_at %></td>
       <td><% if (user.id !== currentUser.id) { %>
-        <form method="post" action="/admin/users/<%= user.id %>/delete" class="inline">
+        <form method="post" action="/admin/users/<%= user.id %>/delete" class="inline"><input type="hidden" name="_csrf" value="<%= csrfToken() %>">
           <input type="password" name="password" placeholder="Your password" autocomplete="current-password" required>
           <button class="danger small">Delete</button>
         </form>
@@ -41,7 +41,7 @@
       <td><a href="/rides/<%= ride.id %>"><%= ride.id %></a></td><td><%= ride.rider_name %></td><td><%= ride.driver_name || '—' %></td>
       <td><%= ride.pickup %></td><td><%= ride.dropoff %></td><td>€<%= ride.fare.toFixed(2) %></td>
       <td><span class="status <%= ride.status %>"><%= ride.status %></span></td>
-      <td><form method="post" action="/admin/rides/<%= ride.id %>/delete" class="inline"><button class="danger small">Delete</button></form></td>
+      <td><form method="post" action="/admin/rides/<%= ride.id %>/delete" class="inline"><input type="hidden" name="_csrf" value="<%= csrfToken() %>"><button class="danger small">Delete</button></form></td>
     </tr>
     <% }) %>
   </table>

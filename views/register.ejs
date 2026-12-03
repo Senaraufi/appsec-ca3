@@ -2,7 +2,7 @@
 <div class="card narrow">
   <h1>Create an account</h1>
   <% if (error) { %><p class="error"><%= error %></p><% } %>
-  <form method="post" action="/register">
+  <form method="post" action="/register"><input type="hidden" name="_csrf" value="<%= csrfToken() %>">
     <label>Name <input name="name" required></label>
     <label>Email <input type="email" name="email" required></label>
     <label>Password (12+ characters) <input type="password" name="password" autocomplete="new-password" minlength="12" maxlength="128" required></label>
