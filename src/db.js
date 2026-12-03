@@ -39,6 +39,34 @@ CREATE TABLE IF NOT EXISTS rides (
     CHECK (status IN ('requested', 'accepted', 'completed', 'cancelled')),
   created_at TEXT DEFAULT CURRENT_TIMESTAMP
 );
+
+CREATE TABLE IF NOT EXISTS security_events (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  created_at TEXT NOT NULL,
+  event_type TEXT NOT NULL,
+  actor_id INTEGER,
+  actor_role TEXT,
+  ip TEXT,
+  method TEXT,
+  path TEXT,
+  target_type TEXT,
+  target_id TEXT,
+  outcome TEXT NOT NULL,
+  details TEXT,
+  prev_hash TEXT NOT NULL,
+  entry_hash TEXT NOT NULL
+);
 `);
+
+function addColumnIfMissing(table, column, definition) {
+  const columns = db.prepare(`PRAGMA table_info(${table})`).all().map((c) => c.name);
+  if (!columns.includes(column)) db.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${definition}`);
+}
+
+addColumnIfMissing('users', 'failed_logins', 'INTEGER NOT NULL DEFAULT 0');
+addColumnIfMissing('users', 'locked_until', 'INTEGER');
+addColumnIfMissing('users', 'mfa_secret', 'TEXT');
+addColumnIfMissing('users', 'mfa_enabled', 'INTEGER NOT NULL DEFAULT 0');
+addColumnIfMissing('users', 'session_version', 'INTEGER NOT NULL DEFAULT 0');
 
 module.exports = db;

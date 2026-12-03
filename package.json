@@ -12,9 +12,15 @@
     "node": ">=20"
   },
   "dependencies": {
+    "argon2": "^0.45.2",
     "better-sqlite3": "^13.2.0",
+    "better-sqlite3-session-store": "^0.1.0",
+    "dotenv": "^18.0.10",
     "ejs": "^7.0.2",
     "express": "^4.22.3",
-    "express-session": "^1.19.0"
+    "express-rate-limit": "^8.7.5",
+    "express-session": "^1.19.0",
+    "otplib": "^12.0.1",
+    "qrcode": "^1.5.4"
   }
 }

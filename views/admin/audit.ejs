@@ -1,0 +1,43 @@
+<%- include('../partials/header', { title: 'Security Audit Log' }) %>
+<div class="card">
+  <div class="row">
+    <h1>Security audit log</h1>
+    <a class="button secondary" href="/admin">Back to Admin</a>
+  </div>
+  <% if (chainStatus.valid) { %>
+    <p class="success">Audit chain integrity verified (<%= chainStatus.count %> events).</p>
+  <% } else { %>
+    <p class="error">Audit chain integrity check failed at event #<%= chainStatus.brokenAtId %>!</p>
+  <% } %>
+  <% if (!events.length) { %>
+    <p>No security events recorded yet.</p>
+  <% } else { %>
+    <table>
+      <tr>
+        <th>#</th>
+        <th>Timestamp (UTC)</th>
+        <th>Event</th>
+        <th>Outcome</th>
+        <th>Actor</th>
+        <th>IP</th>
+        <th>Route</th>
+        <th>Target</th>
+        <th>Details</th>
+      </tr>
+      <% events.forEach(ev => { %>
+        <tr>
+          <td><%= ev.id %></td>
+          <td><%= ev.created_at %></td>
+          <td><code><%= ev.event_type %></code></td>
+          <td><%= ev.outcome %></td>
+          <td><%= ev.actor_id ? '#' + ev.actor_id + ' (' + (ev.actor_role || '?') + ')' : '—' %></td>
+          <td><%= ev.ip || '—' %></td>
+          <td><%= ev.method ? ev.method + ' ' + ev.path : '—' %></td>
+          <td><%= ev.target_type ? ev.target_type + ':' + ev.target_id : '—' %></td>
+          <td><code><%= ev.details || '—' %></code></td>
+        </tr>
+      <% }) %>
+    </table>
+  <% } %>
+</div>
+<%- include('../partials/footer') %>
