@@ -11,10 +11,26 @@ const cookieOptions = {
   path: '/',
 };
 
+// The library store saves with INSERT OR REPLACE, so a request still running during logout would write the
+// destroyed session back. Remember destroyed IDs and refuse to save them again.
+class RevocableStore extends SqliteStore {
+  set(sid, sess, callback) {
+    if (db.prepare('SELECT 1 FROM destroyed_sessions WHERE sid = ?').get(sid)) return callback(null);
+    return super.set(sid, sess, callback);
+  }
+
+  destroy(sid, callback) {
+    const now = Date.now();
+    db.prepare('DELETE FROM destroyed_sessions WHERE destroyed_at < ?').run(now - config.sessionAbsoluteTimeoutMs);
+    db.prepare('INSERT OR REPLACE INTO destroyed_sessions (sid, destroyed_at) VALUES (?, ?)').run(sid, now);
+    return super.destroy(sid, callback);
+  }
+}
+
 const sessionMiddleware = session({
   name: COOKIE_NAME,
   secret: config.sessionSecret,
-  store: new SqliteStore({ client: db, expired: { clear: true, intervalMs: 15 * 60 * 1000 } }),
+  store: new RevocableStore({ client: db, expired: { clear: true, intervalMs: 15 * 60 * 1000 } }),
   resave: false,
   saveUninitialized: false,
   rolling: true,

@@ -9,6 +9,21 @@ const COMMON_PASSWORDS = new Set([
   'dragon123456', 'trustno1trustno1', 'aaaaaaaaaaaa', '111111111111', '000000000000', 'p@ssw0rd1234',
 ]);
 
+// Base words that stay guessable when capitalised, letter-substituted or padded with digits and symbols.
+const COMMON_WORDS = new Set([
+  'password', 'passwordpassword', 'qwerty', 'qwertyuiop', 'iloveyou', 'letmein', 'welcome', 'admin',
+  'administrator', 'changeme', 'rideshare', 'football', 'monkey', 'sunshine', 'princess', 'dragon', 'trustno',
+]);
+const SUBSTITUTIONS = { '@': 'a', 4: 'a', 3: 'e', 1: 'i', '!': 'i', 0: 'o', $: 's', 5: 's', 7: 't' };
+const MIN_DISTINCT_CHARACTERS = 5;
+
+function baseWord(lower) {
+  return lower
+    .replace(/[^a-z]+$/, '')
+    .replace(/[@431!0$57]/g, (c) => SUBSTITUTIONS[c])
+    .replace(/[^a-z]/g, '');
+}
+
 function validatePassword(password, { email = '', name = '' } = {}) {
   if (typeof password !== 'string' || password.length < MIN_LENGTH) {
     return `Password must be at least ${MIN_LENGTH} characters.`;
@@ -17,7 +32,7 @@ function validatePassword(password, { email = '', name = '' } = {}) {
     return `Password must be at most ${MAX_LENGTH} characters.`;
   }
   const lower = password.toLowerCase();
-  if (COMMON_PASSWORDS.has(lower)) {
+  if (COMMON_PASSWORDS.has(lower) || COMMON_WORDS.has(baseWord(lower)) || new Set(lower).size < MIN_DISTINCT_CHARACTERS) {
     return 'That password is too common. Choose a different one.';
   }
   const personal = [email.split('@')[0], ...name.split(/\s+/)]

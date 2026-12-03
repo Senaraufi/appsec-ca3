@@ -4,7 +4,7 @@ const asyncHandler = require('../middleware/async');
 const { requireLogin } = require('../middleware/auth');
 const { hashPassword, verifyPassword, needsRehash, simulatePasswordCheck } = require('../passwords');
 const { validatePassword } = require('../security/password-policy');
-const { isLocked, recordFailedAttempt, clearFailedAttempts } = require('../security/lockout');
+const { isLocked, claimAttempt, clearFailedAttempts } = require('../security/lockout');
 const { loginLimiter, mfaLimiter, registerLimiter } = require('../security/rate-limit');
 const { establishSession, endSession, revokeAllSessions } = require('../security/session');
 const mfa = require('../security/mfa');
@@ -19,6 +19,23 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const normaliseEmail = (email) => String(email || '').trim().toLowerCase();
 const findUserByEmail = (email) => db.prepare('SELECT * FROM users WHERE lower(email) = ?').get(email);
 const findUserById = (id) => db.prepare('SELECT * FROM users WHERE id = ?').get(id);
+
+// Re-authentication for a logged-in user. Shares the login lockout counter.
+async function confirmPassword(user, password) {
+  if (!claimAttempt(user.id)) return false;
+  if (!(await verifyPassword(String(password || ''), user.password))) return false;
+  clearFailedAttempts(user.id);
+  return true;
+}
+
+// If a logged-in session has just used up the guess limit, treat it as hijacked and sign the account out everywhere.
+function rejectReauth(req, res, view, locals) {
+  if (isLocked(findUserById(req.user.id))) {
+    revokeAllSessions(req.user.id);
+    return endSession(req, res, () => res.redirect('/login?expired=1'));
+  }
+  return res.status(400).render(view, locals);
+}
 
 router.get('/register', (req, res) => {
   res.render('register', { error: null });
@@ -60,12 +77,11 @@ router.post(
     const password = String(req.body.password || '');
     const user = findUserByEmail(email);
 
-    if (!user || isLocked(user)) {
+    if (!user || !claimAttempt(user.id)) {
       await simulatePasswordCheck(password);
       return res.status(401).render('login', { error: INVALID_LOGIN, notice: null });
     }
     if (!(await verifyPassword(password, user.password))) {
-      recordFailedAttempt(user.id);
       return res.status(401).render('login', { error: INVALID_LOGIN, notice: null });
     }
 
@@ -104,18 +120,17 @@ router.post(
   asyncHandler(async (req, res) => {
     const pending = req.session.mfaPending;
     const user = findUserById(pending.userId);
-    if (!user || isLocked(user)) {
+    if (!user || !claimAttempt(user.id, 'mfa')) {
       return endSession(req, res, () => res.redirect('/login?expired=1'));
     }
-    if (!mfa.verifyCode(req.body.code, user.mfa_secret)) {
+    if (!mfa.consumeCode(req.body.code, user)) {
       pending.attempts += 1;
-      recordFailedAttempt(user.id);
       if (pending.attempts >= MAX_MFA_ATTEMPTS) {
         return endSession(req, res, () => res.redirect('/login?expired=1'));
       }
       return res.status(401).render('login-mfa', { error: 'Invalid authentication code.' });
     }
-    clearFailedAttempts(user.id);
+    clearFailedAttempts(user.id, 'mfa');
     await establishSession(req, user);
     res.redirect('/');
   })
@@ -140,8 +155,8 @@ router.post(
   asyncHandler(async (req, res) => {
     const { currentPassword, newPassword } = req.body;
     const user = findUserById(req.user.id);
-    if (!(await verifyPassword(String(currentPassword || ''), user.password))) {
-      return res.status(400).render('account', { error: 'Current password is incorrect.', success: null });
+    if (!(await confirmPassword(user, currentPassword))) {
+      return rejectReauth(req, res, 'account', { error: 'Current password is incorrect.', success: null });
     }
     const policyError =
       validatePassword(newPassword, user) ||
@@ -172,14 +187,17 @@ router.post(
   '/account/mfa/enable',
   requireLogin,
   asyncHandler(async (req, res) => {
+    if (req.user.mfa_enabled) return res.redirect('/account/mfa');
     const secret = req.session.mfaSetupSecret;
-    if (!mfa.verifyCode(req.body.code, secret)) {
-      const qrCode = secret ? await mfa.qrCodeFor(req.user.email, secret) : null;
-      return res
-        .status(400)
-        .render('mfa', { enabled: false, required: false, error: 'Invalid code. Try again.', qrCode, secret });
+    const retry = async (error) => ({
+      enabled: false, required: false, error, secret, qrCode: secret ? await mfa.qrCodeFor(req.user.email, secret) : null,
+    });
+    if (!(await confirmPassword(findUserById(req.user.id), req.body.password))) {
+      return rejectReauth(req, res, 'mfa', await retry('Password is incorrect.'));
     }
-    db.prepare('UPDATE users SET mfa_secret = ?, mfa_enabled = 1 WHERE id = ?').run(secret, req.user.id);
+    const step = mfa.matchStep(req.body.code, secret);
+    if (step === null) return res.status(400).render('mfa', await retry('Invalid code. Try again.'));
+    db.prepare('UPDATE users SET mfa_secret = ?, mfa_enabled = 1, mfa_last_step = ? WHERE id = ?').run(secret, step, req.user.id);
     revokeAllSessions(req.user.id);
     await establishSession(req, findUserById(req.user.id));
     res.redirect('/account/mfa');
@@ -194,11 +212,13 @@ router.post(
     if (user.role === 'admin') {
       return res.status(400).render('mfa', { enabled: true, required: false, error: 'Admins must keep MFA enabled.' });
     }
-    const passwordOk = await verifyPassword(String(req.body.password || ''), user.password);
-    if (!passwordOk || !mfa.verifyCode(req.body.code, user.mfa_secret)) {
-      return res.status(400).render('mfa', { enabled: true, required: false, error: 'Password or code is incorrect.' });
+    const failure = { enabled: true, required: false, error: 'Password or code is incorrect.' };
+    if (!(await confirmPassword(user, req.body.password))) return rejectReauth(req, res, 'mfa', failure);
+    if (!claimAttempt(user.id, 'mfa') || !mfa.consumeCode(req.body.code, user)) {
+      return res.status(400).render('mfa', failure);
     }
-    db.prepare('UPDATE users SET mfa_secret = NULL, mfa_enabled = 0 WHERE id = ?').run(user.id);
+    clearFailedAttempts(user.id, 'mfa');
+    db.prepare('UPDATE users SET mfa_secret = NULL, mfa_enabled = 0, mfa_last_step = NULL WHERE id = ?').run(user.id);
     revokeAllSessions(user.id);
     await establishSession(req, findUserById(user.id));
     res.redirect('/account/mfa');

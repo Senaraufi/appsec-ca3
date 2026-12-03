@@ -51,5 +51,10 @@ addColumnIfMissing('users', 'locked_until', 'INTEGER');
 addColumnIfMissing('users', 'mfa_secret', 'TEXT');
 addColumnIfMissing('users', 'mfa_enabled', 'INTEGER NOT NULL DEFAULT 0');
 addColumnIfMissing('users', 'session_version', 'INTEGER NOT NULL DEFAULT 0');
+addColumnIfMissing('users', 'failed_mfa', 'INTEGER NOT NULL DEFAULT 0');
+addColumnIfMissing('users', 'mfa_locked_until', 'INTEGER');
+addColumnIfMissing('users', 'mfa_last_step', 'INTEGER');
+
+db.exec('CREATE TABLE IF NOT EXISTS destroyed_sessions (sid TEXT PRIMARY KEY, destroyed_at INTEGER NOT NULL)');
 
 module.exports = db;
