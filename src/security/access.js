@@ -5,7 +5,8 @@
 const db = require('../db');
 const { logSecurityEvent } = require('./logger');
 
-const isAdmin = (user) => user.role === 'admin';
+//Admin rights only once MFA is enrolled (SEC-01: MFA mandatory for admins)
+const isAdmin = (user) => user.role === 'admin' && Boolean(user.mfa_enabled);
 const isRiderOwner = (user, ride) => user.role === 'rider' && ride.rider_id === user.id;
 const isAssignedDriver = (user, ride) => user.role === 'driver' && ride.driver_id === user.id;
 
