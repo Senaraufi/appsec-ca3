@@ -2,6 +2,7 @@ const express = require('express');
 const db = require('../db');
 const { estimateFare } = require('../fare');
 const { requireLogin, requireRole } = require('../middleware/auth');
+const { authoriseRide, rideActionsFor, riderNameFor } = require('../security/access');
 
 const router = express.Router();
 
@@ -31,7 +32,8 @@ router.post('/', requireRole('rider'), (req, res) => {
   res.redirect(`/rides/${result.lastInsertRowid}`);
 });
 
-router.get('/:id', requireLogin, (req, res) => {
+// SEC-03: was requireLogin only, so any logged-in user could read any ride by changing the ID.
+router.get('/:id', requireLogin, authoriseRide('view'), (req, res) => {
   const ride = db
     .prepare(
       `SELECT rides.*, r.name AS rider_name, d.name AS driver_name,
@@ -42,46 +44,38 @@ router.get('/:id', requireLogin, (req, res) => {
        LEFT JOIN vehicles v ON v.driver_id = rides.driver_id
        WHERE rides.id = ?`
     )
-    .get(req.params.id);
-  if (!ride) return res.status(404).render('error', { message: 'Ride not found.' });
-  res.render('rides/show', { ride });
+    .get(req.ride.id);
+  ride.rider_name = riderNameFor(req.user, ride, ride.rider_name);
+  res.render('rides/show', { ride, can: rideActionsFor(req.user, ride) });
 });
 
-router.get('/:id/edit', requireRole('rider'), (req, res) => {
-  const ride = db.prepare('SELECT * FROM rides WHERE id = ? AND rider_id = ?').get(req.params.id, req.user.id);
-  if (!ride) return res.status(404).render('error', { message: 'Ride not found.' });
-  if (ride.status !== 'requested') {
-    return res.status(400).render('error', { message: 'Only requested rides can be edited.' });
-  }
-  res.render('rides/form', { ride, action: `/rides/${ride.id}`, error: null });
+router.get('/:id/edit', requireRole('rider'), authoriseRide('edit'), (req, res) => {
+  res.render('rides/form', { ride: req.ride, action: `/rides/${req.ride.id}`, error: null });
 });
 
-router.post('/:id', requireRole('rider'), (req, res) => {
+router.post('/:id', requireRole('rider'), authoriseRide('edit'), (req, res) => {
   const { pickup, dropoff, notes } = req.body;
-  const ride = db.prepare('SELECT * FROM rides WHERE id = ? AND rider_id = ?').get(req.params.id, req.user.id);
-  if (!ride) return res.status(404).render('error', { message: 'Ride not found.' });
-  if (ride.status !== 'requested') {
-    return res.status(400).render('error', { message: 'Only requested rides can be edited.' });
-  }
+  const { ride } = req;
   if (!pickup || !dropoff) {
     return res.status(400).render('rides/form', { ride: { ...ride, ...req.body }, action: `/rides/${ride.id}`, error: 'Pickup and drop-off are required.' });
   }
-  db.prepare('UPDATE rides SET pickup = ?, dropoff = ?, notes = ?, fare = ? WHERE id = ?').run(
-    pickup, dropoff, notes, estimateFare(pickup, dropoff), ride.id
+  // Ownership and status repeated in SQL: defence in depth and no gap between check and write.
+  db.prepare(`UPDATE rides SET pickup = ?, dropoff = ?, notes = ?, fare = ? WHERE id = ? AND rider_id = ? AND status = 'requested'`).run(
+    pickup, dropoff, notes, estimateFare(pickup, dropoff), ride.id, req.user.id
   );
   res.redirect(`/rides/${ride.id}`);
 });
 
-router.post('/:id/cancel', requireRole('rider'), (req, res) => {
+router.post('/:id/cancel', requireRole('rider'), authoriseRide('cancel'), (req, res) => {
   db.prepare(`UPDATE rides SET status = 'cancelled' WHERE id = ? AND rider_id = ? AND status IN ('requested', 'accepted')`).run(
-    req.params.id, req.user.id
+    req.ride.id, req.user.id
   );
   res.redirect('/rides');
 });
 
-router.post('/:id/delete', requireRole('rider'), (req, res) => {
+router.post('/:id/delete', requireRole('rider'), authoriseRide('delete'), (req, res) => {
   db.prepare(`DELETE FROM rides WHERE id = ? AND rider_id = ? AND status IN ('requested', 'cancelled')`).run(
-    req.params.id, req.user.id
+    req.ride.id, req.user.id
   );
   res.redirect('/rides');
 });

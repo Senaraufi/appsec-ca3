@@ -1,6 +1,7 @@
 const express = require('express');
 const db = require('../db');
 const { requireRole } = require('../middleware/auth');
+const { authoriseRide, riderNameFor } = require('../security/access');
 
 const router = express.Router();
 router.use(requireRole('driver'));
@@ -13,7 +14,9 @@ router.get('/', (req, res) => {
        JOIN users ON users.id = rides.rider_id
        WHERE status = 'requested' ORDER BY rides.created_at`
     )
-    .all();
+    .all()
+    // SEC-03 data minimisation: open requests show the rider's first name only.
+    .map((ride) => ({ ...ride, rider_name: riderNameFor(req.user, ride, ride.rider_name) }));
   const myRides = db
     .prepare(
       `SELECT rides.*, users.name AS rider_name FROM rides
@@ -24,20 +27,20 @@ router.get('/', (req, res) => {
   res.render('driver/index', { vehicle, openRides, myRides });
 });
 
-router.post('/rides/:id/accept', (req, res) => {
+router.post('/rides/:id/accept', authoriseRide('accept'), (req, res) => {
   const vehicle = db.prepare('SELECT id FROM vehicles WHERE driver_id = ?').get(req.user.id);
   if (!vehicle) {
     return res.status(400).render('error', { message: 'Add your vehicle before accepting rides.' });
   }
   db.prepare(`UPDATE rides SET driver_id = ?, status = 'accepted' WHERE id = ? AND status = 'requested'`).run(
-    req.user.id, req.params.id
+    req.user.id, req.ride.id
   );
   res.redirect('/driver');
 });
 
-router.post('/rides/:id/complete', (req, res) => {
+router.post('/rides/:id/complete', authoriseRide('complete'), (req, res) => {
   db.prepare(`UPDATE rides SET status = 'completed' WHERE id = ? AND driver_id = ? AND status = 'accepted'`).run(
-    req.params.id, req.user.id
+    req.ride.id, req.user.id
   );
   res.redirect('/driver');
 });
