@@ -1,6 +1,9 @@
 <%- include('../partials/header', { title: 'Admin' }) %>
 <div class="card">
-  <h1>Admin</h1>
+  <div class="row">
+    <h1>Admin</h1>
+    <a class="button" href="/admin/audit">Security audit log</a>
+  </div>
   <% if (error) { %><p class="error"><%= error %></p><% } %>
   <p>Changing a role or deleting a user needs your password.</p>
   <h2>Users</h2>

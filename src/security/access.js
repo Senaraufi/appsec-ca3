@@ -3,6 +3,7 @@
 // route writing its own check. Routes still keep the ownership/status conditions in their SQL
 // WHERE clauses as a second layer, so a bug in one layer alone does not open access.
 const db = require('../db');
+const { logSecurityEvent } = require('./logger');
 
 const isAdmin = (user) => user.role === 'admin';
 const isRiderOwner = (user, ride) => user.role === 'rider' && ride.rider_id === user.id;
@@ -41,7 +42,16 @@ function findRide(id) {
 
 // Denied and missing rides get the same 404, so users cannot probe which ride IDs exist.
 // One place to change the response (or add SEC-06 security logging) for every denial.
-function denyRide(req, res) {
+function denyRide(req, res, action = null, ride = null) {
+  if (ride) {
+    logSecurityEvent(req, {
+      event: 'AUTH_ACCESS_DENIED',
+      outcome: 'denied',
+      targetType: 'ride',
+      targetId: ride.id,
+      details: { action, rideStatus: ride.status },
+    });
+  }
   return res.status(404).render('error', { message: 'Ride not found.' });
 }
 
@@ -49,7 +59,7 @@ function denyRide(req, res) {
 function authoriseRide(action) {
   return (req, res, next) => {
     const ride = findRide(req.params.id);
-    if (!canRide(req.user, action, ride)) return denyRide(req, res);
+    if (!canRide(req.user, action, ride)) return denyRide(req, res, action, ride);
     req.ride = ride;
     next();
   };

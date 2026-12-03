@@ -12,6 +12,10 @@ async function seed() {
   db.exec('DELETE FROM rides; DELETE FROM vehicles; DELETE FROM users;');
   const hasSessions = db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'sessions'").get();
   if (hasSessions) db.exec('DELETE FROM sessions');
+  const hasSecurityEvents = db
+    .prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'security_events'")
+    .get();
+  if (hasSecurityEvents) db.exec('DELETE FROM security_events');
 
   const insertUser = db.prepare('INSERT INTO users (name, email, password, role) VALUES (?, ?, ?, ?)');
   const ids = {};
