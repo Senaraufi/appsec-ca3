@@ -1,0 +1,26 @@
+$ semgrep scan --config p/javascript --config p/nodejs --config p/security-audit --config p/owasp-top-ten <repo-v1>/src <repo-v1>/views
+
+Scan Summary
+- Semgrep version: 1.188.0
+- Findings: 5 (5 blocking)
+- Rules run: 89
+- Targets scanned: 38
+- Parsed lines: ~100.0%
+
+5 Code Findings
+
+  <repo-v1>/src/security/session.js
+  1) javascript.express.security.audit.express-cookie-settings.express-cookie-session-no-domain [Blocking]
+     Lines 14-22: cookie: { ...cookieOptions, maxAge: config.sessionIdleTimeoutMs }
+
+  2) javascript.express.security.audit.express-cookie-settings.express-cookie-session-no-expires [Blocking]
+     Lines 14-22: cookie: { ...cookieOptions, maxAge: config.sessionIdleTimeoutMs }
+
+  3) javascript.express.security.audit.express-cookie-settings.express-cookie-session-no-httponly [Blocking]
+     Lines 14-22: cookie: { ...cookieOptions, maxAge: config.sessionIdleTimeoutMs }
+
+  4) javascript.express.security.audit.express-cookie-settings.express-cookie-session-no-path [Blocking]
+     Lines 14-22: cookie: { ...cookieOptions, maxAge: config.sessionIdleTimeoutMs }
+
+  5) javascript.express.security.audit.express-cookie-settings.express-cookie-session-no-secure [Blocking]
+     Lines 14-22: cookie: { ...cookieOptions, maxAge: config.sessionIdleTimeoutMs }

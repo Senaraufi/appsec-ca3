@@ -1,0 +1,34 @@
+$ semgrep scan --config p/javascript --config p/nodejs --config p/security-audit --config p/owasp-top-ten <repo-v0>/src <repo-v0>/views
+
+Scan Summary
+- Semgrep version: 1.188.0
+- Findings: 7 (7 blocking)
+- Rules run: 88
+- Targets scanned: 23
+- Parsed lines: ~100.0%
+
+7 Code Findings
+
+  <repo-v0>/src/app.js
+  1) javascript.express.security.audit.express-cookie-settings.express-cookie-session-default-name [Blocking]
+     Lines 19-23: session({ secret: 'rideshare-secret', resave: false, saveUninitialized: false })
+     Default session cookie name used (connect.sid).
+
+  2) javascript.express.security.audit.express-cookie-settings.express-cookie-session-no-domain [Blocking]
+     Lines 19-23: Default session middleware settings: `domain` not set.
+
+  3) javascript.express.security.audit.express-cookie-settings.express-cookie-session-no-expires [Blocking]
+     Lines 19-23: Default session middleware settings: `expires` not set.
+
+  4) javascript.express.security.audit.express-cookie-settings.express-cookie-session-no-httponly [Blocking]
+     Lines 19-23: Default session middleware settings: `httpOnly` not set.
+
+  5) javascript.express.security.audit.express-cookie-settings.express-cookie-session-no-path [Blocking]
+     Lines 19-23: Default session middleware settings: `path` not set.
+
+  6) javascript.express.security.audit.express-cookie-settings.express-cookie-session-no-secure [Blocking]
+     Lines 19-23: Default session middleware settings: `secure` not set.
+
+  7) javascript.express.security.audit.express-session-hardcoded-secret.express-session-hardcoded-secret [Blocking]
+     Line 20: secret: 'rideshare-secret'
+     Hard-coded session credential detected in source code.
