@@ -6,304 +6,314 @@ TAP version 13
 # Subtest: M-01 a wrong admin password is refused without a server error
 ok 1 - M-01 a wrong admin password is refused without a server error
   ---
-  duration_ms: 5588.7859
+  duration_ms: 6353.813
   ...
 # Subtest: M-02 parallel admin password guesses cannot get past the lockout
 ok 2 - M-02 parallel admin password guesses cannot get past the lockout
   ---
-  duration_ms: 5216.5703
+  duration_ms: 1826.4374
   ...
 # Subtest: T-01 passwords are stored as salted Argon2id hashes
 ok 3 - T-01 passwords are stored as salted Argon2id hashes
   ---
-  duration_ms: 5012.0826
+  duration_ms: 6103.6998
   ...
 # Subtest: T-02 password policy rejects short, listed-common and personal passwords
 ok 4 - T-02 password policy rejects short, listed-common and personal passwords
   ---
-  duration_ms: 4435.3402
+  duration_ms: 1312.0867
   ...
 # Subtest: T-03 password policy rejects trivial variants of common passwords
 ok 5 - T-03 password policy rejects trivial variants of common passwords
   ---
-  duration_ms: 4915.3286
+  duration_ms: 1588.3055
   ...
 # Subtest: T-04 login gives the same response for unknown email, wrong password and locked account
 ok 6 - T-04 login gives the same response for unknown email, wrong password and locked account
   ---
-  duration_ms: 5084.4722
+  duration_ms: 1762.6627
   ...
 # Subtest: T-05 account locks after 5 wrong passwords sent one at a time
 ok 7 - T-05 account locks after 5 wrong passwords sent one at a time
   ---
-  duration_ms: 5942.0203
+  duration_ms: 2219.4188
   ...
 # Subtest: T-06 account lockout also holds when guesses are sent in parallel
 ok 8 - T-06 account lockout also holds when guesses are sent in parallel
   ---
-  duration_ms: 4519.5467
+  duration_ms: 1800.6022
   ...
 # Subtest: T-07 admins cannot use admin functions until MFA is enrolled
 ok 9 - T-07 admins cannot use admin functions until MFA is enrolled
   ---
-  duration_ms: 3004.3583
+  duration_ms: 1287.9459
   ...
 # Subtest: T-08 MFA login needs a correct code, and password alone gives no access
 ok 10 - T-08 MFA login needs a correct code, and password alone gives no access
   ---
-  duration_ms: 2941.627
+  duration_ms: 1449.7793
   ...
 # Subtest: T-09 MFA guess limit cannot be reset by entering the password again
 ok 11 - T-09 MFA guess limit cannot be reset by entering the password again
   ---
-  duration_ms: 2970.4625
+  duration_ms: 1276.2563
   ...
 # Subtest: T-10 a TOTP code works only once
 ok 12 - T-10 a TOTP code works only once
   ---
-  duration_ms: 2528.5837
+  duration_ms: 1025.4355
   ...
 # Subtest: T-11 current password cannot be brute forced from a hijacked session
 ok 13 - T-11 current password cannot be brute forced from a hijacked session
   ---
-  duration_ms: 2319.611
+  duration_ms: 1140.9061
   ...
 # Subtest: T-12 password change works for the owner
 ok 14 - T-12 password change works for the owner
   ---
-  duration_ms: 2295.5382
+  duration_ms: 1059.231
   ...
 # Subtest: T-13 enabling MFA requires the account password
 ok 15 - T-13 enabling MFA requires the account password
   ---
-  duration_ms: 2479.2723
+  duration_ms: 970.6301
   ...
 # Subtest: T-14 login is rate limited per IP across different accounts
 ok 16 - T-14 login is rate limited per IP across different accounts
   ---
-  duration_ms: 5517.3178
+  duration_ms: 2028.9876
   ...
 # Subtest: T-20 session cookie is HttpOnly and SameSite=Strict, and authenticated pages are not cached
 ok 17 - T-20 session cookie is HttpOnly and SameSite=Strict, and authenticated pages are not cached
   ---
-  duration_ms: 5034.7573
+  duration_ms: 6054.538
   ...
 # Subtest: T-21 session ID changes at login, MFA and password change, and the old ID stops working
 ok 18 - T-21 session ID changes at login, MFA and password change, and the old ID stops working
   ---
-  duration_ms: 5524.803
+  duration_ms: 1565.1107
   ...
 # Subtest: T-22 a copied cookie is rejected after logout
 ok 19 - T-22 a copied cookie is rejected after logout
   ---
-  duration_ms: 3972.6618
+  duration_ms: 1630.432
   ...
 # Subtest: T-23 a request in flight during logout does not bring the session back
 ok 20 - T-23 a request in flight during logout does not bring the session back
   ---
-  duration_ms: 4217.6734
+  duration_ms: 1487.1906
   ...
 # Subtest: T-24 idle sessions expire on the server, and activity keeps them alive
 ok 21 - T-24 idle sessions expire on the server, and activity keeps them alive
   ---
-  duration_ms: 12714.4047
+  duration_ms: 9932.4818
   ...
 # Subtest: T-25 sessions hit the absolute limit even while active
 ok 22 - T-25 sessions hit the absolute limit even while active
   ---
-  duration_ms: 6566.7475
+  duration_ms: 4373.9068
   ...
 # Subtest: T-26 password change and "log out of all devices" end other sessions
 ok 23 - T-26 password change and "log out of all devices" end other sessions
   ---
-  duration_ms: 3122.1328
+  duration_ms: 1389.5363
   ...
 # Subtest: T-27 an admin changing a role ends that user's sessions
 ok 24 - T-27 an admin changing a role ends that user's sessions
   ---
-  duration_ms: 2078.1938
+  duration_ms: 1031.2927
   ...
 # Subtest: T-28 a cookie with a modified signature is rejected
 ok 25 - T-28 a cookie with a modified signature is rejected
   ---
-  duration_ms: 1744.7035
+  duration_ms: 800.8107
   ...
 # Subtest: T-29 the app refuses to start with a missing or placeholder session secret
 ok 26 - T-29 the app refuses to start with a missing or placeholder session secret
   ---
-  duration_ms: 450.1863
+  duration_ms: 205.1942
   ...
 # Subtest: T-39 an admin who has not completed MFA cannot use admin rights to view other users' rides
 ok 27 - T-39 an admin who has not completed MFA cannot use admin rights to view other users' rides
   ---
-  duration_ms: 5071.0289
+  duration_ms: 6116.1561
   ...
 # Subtest: T-30 a rider can view their own ride but not another rider's (IDOR)
 ok 28 - T-30 a rider can view their own ride but not another rider's (IDOR)
   ---
-  duration_ms: 5734.2927
+  duration_ms: 6598.4574
   ...
 # Subtest: T-31 drivers see open requests (first name only) and their own rides, not other drivers' rides
 ok 29 - T-31 drivers see open requests (first name only) and their own rides, not other drivers' rides
   ---
-  duration_ms: 5876.2282
+  duration_ms: 1713.9496
   ...
 # Subtest: T-32 an admin can view any ride
 ok 30 - T-32 an admin can view any ride
   ---
-  duration_ms: 3856.2348
+  duration_ms: 1681.4485
   ...
 # Subtest: T-33 a rider cannot edit, cancel or delete another rider's ride
 ok 31 - T-33 a rider cannot edit, cancel or delete another rider's ride
   ---
-  duration_ms: 5125.4714
+  duration_ms: 1737.0867
   ...
 # Subtest: T-34 a driver cannot complete another driver's ride, and riders cannot use driver actions
 ok 32 - T-34 a driver cannot complete another driver's ride, and riders cannot use driver actions
   ---
-  duration_ms: 4491.3031
+  duration_ms: 1627.1591
   ...
 # Subtest: T-35 role change and user deletion need the admin's password
 ok 33 - T-35 role change and user deletion need the admin's password
   ---
-  duration_ms: 4371.5045
+  duration_ms: 1774.9887
   ...
 # Subtest: T-36 the last admin cannot be demoted, even when two admins demote each other at once
 ok 34 - T-36 the last admin cannot be demoted, even when two admins demote each other at once
   ---
-  duration_ms: 4304.9344
+  duration_ms: 1845.3361
   ...
 # Subtest: T-37 guessing the admin password from a hijacked admin session locks the account and ends its sessions
 ok 35 - T-37 guessing the admin password from a hijacked admin session locks the account and ends its sessions
   ---
-  duration_ms: 3439.6826
+  duration_ms: 1556.3072
   ...
 # Subtest: T-38 non-admins are refused on every admin action
 ok 36 - T-38 non-admins are refused on every admin action
   ---
-  duration_ms: 2807.5962
+  duration_ms: 1058.0032
   ...
 # Subtest: T-40 every form carries a token, and a request without one is rejected without side effects
 ok 37 - T-40 every form carries a token, and a request without one is rejected without side effects
   ---
-  duration_ms: 5386.5784
+  duration_ms: 6371.5978
   ...
 # Subtest: T-41 a wrong token, another session's token, or a duplicated token field is rejected
 ok 38 - T-41 a wrong token, another session's token, or a duplicated token field is rejected
   ---
-  duration_ms: 5309.0117
+  duration_ms: 1778.8262
   ...
 # Subtest: T-42 a request from another origin is rejected even with a valid token
 ok 39 - T-42 a request from another origin is rejected even with a valid token
   ---
-  duration_ms: 4472.4586
+  duration_ms: 1868.0238
   ...
 # Subtest: T-43 login and registration cannot be forged (login CSRF)
 ok 40 - T-43 login and registration cannot be forged (login CSRF)
   ---
-  duration_ms: 4531.7999
+  duration_ms: 1417.9732
   ...
 # Subtest: T-44 the token is bound to the session: the pre-login token stops working after login, logout needs a token
 ok 41 - T-44 the token is bound to the session: the pre-login token stops working after login, logout needs a token
   ---
-  duration_ms: 3919.5098
+  duration_ms: 1385.2596
   ...
 # Subtest: T-45 pages cannot be framed and do not advertise the framework
 ok 42 - T-45 pages cannot be framed and do not advertise the framework
   ---
-  duration_ms: 2992.6072
+  duration_ms: 1214.8077
   ...
 # Subtest: T-46 one IP cannot create unlimited anonymous sessions
 ok 43 - T-46 one IP cannot create unlimited anonymous sessions
   ---
-  duration_ms: 4932.1615
+  duration_ms: 1957.9552
   ...
 # Subtest: T-47 a CSRF rejection is recorded in the security log without the token
 ok 44 - T-47 a CSRF rejection is recorded in the security log without the token
   ---
-  duration_ms: 3156.0145
+  duration_ms: 1410.2877
   ...
 # Subtest: T-50 ride creation and editing enforce required presence, length bounds and valid text
 ok 45 - T-50 ride creation and editing enforce required presence, length bounds and valid text
   ---
-  duration_ms: 5206.0627
+  duration_ms: 6508.1109
   ...
 # Subtest: T-51 driver vehicle validation enforces make, model, plate and colour formats
 ok 46 - T-51 driver vehicle validation enforces make, model, plate and colour formats
   ---
-  duration_ms: 4327.7425
+  duration_ms: 1536.3091
   ...
 # Subtest: T-52 registration validates name, RFC-bounded email and blocks admin self-assignment
 ok 47 - T-52 registration validates name, RFC-bounded email and blocks admin self-assignment
   ---
-  duration_ms: 4503.1621
+  duration_ms: 1505.3552
   ...
 # Subtest: T-53 route :id parameters reject non-integer, zero, negative and out-of-range values with 400
 ok 48 - T-53 route :id parameters reject non-integer, zero, negative and out-of-range values with 400
   ---
-  duration_ms: 5907.3706
+  duration_ms: 2181.0386
   ...
 # Subtest: T-54 HTTP parameter pollution and unexpected extra body fields are rejected with 400
 ok 49 - T-54 HTTP parameter pollution and unexpected extra body fields are rejected with 400
   ---
-  duration_ms: 3850.6397
+  duration_ms: 1318.1896
   ...
 # Subtest: T-55 oversized URL-encoded bodies (>16kb) and >20 parameters are rejected with 413
 ok 50 - T-55 oversized URL-encoded bodies (>16kb) and >20 parameters are rejected with 413
   ---
-  duration_ms: 2991.2031
+  duration_ms: 1221.6066
   ...
 # Subtest: T-56 single-line validators reject invisible zero-width padding and Unicode line separators
 ok 51 - T-56 single-line validators reject invisible zero-width padding and Unicode line separators
   ---
-  duration_ms: 3753.637
+  duration_ms: 1432.1495
   ...
 # Subtest: T-57 SQL injection payloads stay inert and stored XSS payloads are HTML-escaped with nosniff
 ok 52 - T-57 SQL injection payloads stay inert and stored XSS payloads are HTML-escaped with nosniff
   ---
-  duration_ms: 3423.1513
+  duration_ms: 1509.3069
   ...
 # Subtest: T-60 unhandled server errors return a generic 500 page with a correlation ID and no stack trace
 ok 53 - T-60 unhandled server errors return a generic 500 page with a correlation ID and no stack trace
   ---
-  duration_ms: 4786.8559
+  duration_ms: 6139.7446
   ...
 # Subtest: T-61 login failure/success, lockout, 403 denial, role change and deletes are recorded in security_events
 ok 54 - T-61 login failure/success, lockout, 403 denial, role change and deletes are recorded in security_events
   ---
-  duration_ms: 7819.8226
+  duration_ms: 2576.2688
   ...
 # Subtest: T-62 passwords, MFA codes, TOTP secrets and session IDs never appear in logs
 ok 55 - T-62 passwords, MFA codes, TOTP secrets and session IDs never appear in logs
   ---
-  duration_ms: 4260.0627
+  duration_ms: 1627.264
   ...
 # Subtest: T-63 SHA-256 hash chain verifies intact audit logs and detects tampering on /admin/audit
 ok 56 - T-63 SHA-256 hash chain verifies intact audit logs and detects tampering on /admin/audit
   ---
-  duration_ms: 4536.9454
+  duration_ms: 1594.5809
   ...
 # Subtest: T-64 ASCII CR/LF newlines and ANSI escape codes cannot inject forged log lines
 ok 57 - T-64 ASCII CR/LF newlines and ANSI escape codes cannot inject forged log lines
   ---
-  duration_ms: 3563.284
+  duration_ms: 1263.8095
   ...
 # Subtest: T-65 logger strips Unicode line/BiDi controls and recursively redacts nested secrets and otpauth URIs
 ok 58 - T-65 logger strips Unicode line/BiDi controls and recursively redacts nested secrets and otpauth URIs
   ---
-  duration_ms: 310.6775
+  duration_ms: 133.0464
   ...
 # Subtest: T-66 blocked attempts to demote or delete the last admin are recorded in security_events
 ok 59 - T-66 blocked attempts to demote or delete the last admin are recorded in security_events
   ---
-  duration_ms: 3520.3105
+  duration_ms: 1397.6702
   ...
-1..59
-# tests 59
+# Subtest: T-67 keyed HMAC chain and head seal detect both unkeyed chain recomputation and tail-row deletion
+ok 60 - T-67 keyed HMAC chain and head seal detect both unkeyed chain recomputation and tail-row deletion
+  ---
+  duration_ms: 1611.1853
+  ...
+# Subtest: T-68 repeated unauthenticated probe floods are throttled in security_events
+ok 61 - T-68 repeated unauthenticated probe floods are throttled in security_events
+  ---
+  duration_ms: 1422.4591
+  ...
+1..61
+# tests 61
 # suites 0
-# pass 59
+# pass 61
 # fail 0
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 54437.5684
+# duration_ms 29176.1849
