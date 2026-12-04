@@ -217,3 +217,79 @@ test('T-66 blocked attempts to demote or delete the last admin are recorded in s
     .get();
   assert.ok(event, 'attempt to demote the last admin was not logged in security_events');
 });
+
+test('T-67 keyed HMAC chain and head seal detect both unkeyed chain recomputation and tail-row deletion', async () => {
+  const crypto = require('node:crypto');
+  await startWithAuditFile();
+  const { secret } = app.addUser('admin@test.local', { role: 'admin', mfa: true });
+
+  await app.client().login('nobody1@test.local', 'wrong-password');
+  await app.client().login('nobody2@test.local', 'wrong-password');
+
+  const admin = app.client();
+  await admin.login('admin@test.local');
+  await admin.post('/login/mfa', { code: currentCode(secret) });
+  assert.match((await admin.get('/admin/audit')).body, /Audit chain integrity verified/);
+
+  // Attack A (V2-02): Delete the newest row (tail truncation) directly in SQLite
+  const maxId = app.db.prepare('SELECT MAX(id) AS m FROM security_events').get().m;
+  app.db.prepare('DELETE FROM security_events WHERE id = ?').run(maxId);
+  const afterTailDelete = await admin.get('/admin/audit');
+  assert.match(afterTailDelete.body, /Audit chain integrity check failed/, 'tail-row deletion went undetected');
+
+  // Attack B (V2-02): Attacker with SQLite access edits row #1 and recomputes plain unkeyed SHA-256 across all rows
+  app.db.prepare("UPDATE security_events SET outcome = 'forged' WHERE id = 1").run();
+  const rows = app.db.prepare('SELECT * FROM security_events ORDER BY id ASC').all();
+  let prev = '0'.repeat(64);
+  for (const row of rows) {
+    const fakeHash = crypto
+      .createHash('sha256')
+      .update(
+        JSON.stringify({
+          prevHash: prev,
+          createdAt: row.created_at,
+          eventType: row.event_type,
+          actorId: row.actor_id,
+          actorRole: row.actor_role,
+          ip: row.ip,
+          method: row.method,
+          path: row.path,
+          targetType: row.target_type,
+          targetId: row.target_id,
+          outcome: row.outcome,
+          details: row.details,
+        })
+      )
+      .digest('hex');
+    app.db.prepare('UPDATE security_events SET prev_hash = ?, entry_hash = ? WHERE id = ?').run(prev, fakeHash, row.id);
+    prev = fakeHash;
+  }
+  const afterRecompute = await admin.get('/admin/audit');
+  assert.match(
+    afterRecompute.body,
+    /Audit chain integrity check failed/,
+    'unkeyed SHA-256 chain recomputation succeeded without server secret'
+  );
+});
+
+test('T-68 repeated unauthenticated probe floods are throttled in security_events', async () => {
+  logDir = fs.mkdtempSync(path.join(os.tmpdir(), 'rideshare-log-'));
+  const logFile = path.join(logDir, 'security.jsonl');
+  app = await startApp({ SECURITY_LOG_PATH: logFile, SECURITY_LOG_STDOUT: 'false', LOG_THROTTLE_MAX: '5' });
+
+  // Send 25 rapid HPP requests from the same client IP
+  for (let i = 0; i < 25; i++) {
+    const res = await app.client().get('/login?expired=1&expired=2');
+    assert.equal(res.status, 400);
+  }
+
+  const hppCount = app.db
+    .prepare("SELECT COUNT(*) AS n FROM security_events WHERE event_type = 'INPUT_PARAMETER_POLLUTION'")
+    .get().n;
+  const summaryCount = app.db
+    .prepare("SELECT COUNT(*) AS n FROM security_events WHERE event_type = 'LOG_RATE_LIMITED'")
+    .get().n;
+
+  assert.ok(hppCount <= 5, `expected at most 5 throttled events, got ${hppCount}`);
+  assert.equal(summaryCount, 1, 'expected a single LOG_RATE_LIMITED summary marker');
+});

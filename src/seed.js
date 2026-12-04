@@ -1,3 +1,4 @@
+const fs = require('fs');
 const db = require('./db');
 const { hashPassword } = require('./passwords');
 
@@ -18,6 +19,7 @@ async function seed() {
     .prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'security_events'")
     .get();
   if (hasSecurityEvents) db.exec('DELETE FROM security_events');
+  if (db.name && fs.existsSync(`${db.name}.seal`)) fs.unlinkSync(`${db.name}.seal`);
 
   const insertUser = db.prepare('INSERT INTO users (name, email, password, role) VALUES (?, ?, ?, ?)');
   const ids = {};
