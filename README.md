@@ -72,7 +72,6 @@ Each change below fixes an AI security claim that failed verification. Every fix
 
 | What | Where |
 |---|---|
-| Verification notes and matrices | [SEC-01/02](docs/verification-SEC01-SEC02.md) · [SEC-03/04](docs/verification-SEC03-SEC04.md) · [SEC-05/06](docs/verification-SEC05-SEC06.md) |
 | Full regression run on v2 (61 / 61) | [`docs/evidence/EV-v2-full-run.txt`](docs/evidence/EV-v2-full-run.txt) |
 | Test runs against v1 | `docs/evidence/EV-v1-test-run.txt`, `docs/evidence/EV-sec05-sec06-v1-run.txt` |
 | Manual tests (screenshots) | `docs/evidence/manual/`, `docs/evidence/` |
