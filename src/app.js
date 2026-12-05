@@ -19,9 +19,25 @@ app.set('views', path.join(__dirname, '..', 'views'));
 app.disable('x-powered-by');
 
 // SEC-04: the app may not be framed by any other page (clickjacking), including same-site pages.
+// Sec-05: Also a second XSS layer behind EJS escaping: only same-origin scripts and nonce'd inline blocks may run.
 app.use((req, res, next) => {
+  const nonce = crypto.randomBytes(16).toString('base64');
+  res.locals.cspNonce = nonce;
+
   res.set('X-Frame-Options', 'DENY');
-  res.set('Content-Security-Policy', "frame-ancestors 'none'");
+  res.set(
+    'Content-Security-Policy',
+    [
+      "default-src 'self'",
+      `script-src 'self' 'nonce-${nonce}'`,
+      "style-src 'self'",
+      "img-src 'self' data:",
+      "object-src 'none'",
+      "base-uri 'none'",
+      "form-action 'self'",
+      "frame-ancestors 'none'",
+    ].join('; ')
+  );
   next();
 });
 
