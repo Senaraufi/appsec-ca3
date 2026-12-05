@@ -7,6 +7,8 @@ const GENESIS_HASH = '0'.repeat(64);
 
 const LOG_THROTTLE_WINDOW_MS = Number(process.env.LOG_THROTTLE_WINDOW_MS) || 60 * 1000;
 const LOG_THROTTLE_MAX = Number(process.env.LOG_THROTTLE_MAX) || 15;
+// NEW: Cap on throttled event types across all IPs combined per window (distributed flood protection).
+const LOG_GLOBAL_MAX = Number(process.env.LOG_GLOBAL_MAX) || 200;
 const MAX_THROTTLE_BUCKETS = 5000;
 
 // High-impact state changes and account lockouts are never dropped by flood throttling.
@@ -26,6 +28,7 @@ const NEVER_THROTTLE_EVENTS = new Set([
 ]);
 
 const throttleBuckets = new Map();
+const globalBuckets = new Map(); // NEW
 
 // Any detail property matching these names is redacted so secrets never enter logs.
 const SENSITIVE_KEY_PATTERN =
@@ -110,8 +113,25 @@ function computeEntryHash(payload) {
   return crypto.createHmac('sha256', getAuditKey()).update(JSON.stringify(payload)).digest('hex');
 }
 
+// NEW
+// V2-03: Global per-event-type cap across all IPs combined, so a distributed flood (e.g. a botnet
+// spread over many IPs, each staying under the per-IP limit) still cannot flood the log.
+// Only called after the per-IP check passes. Returns 'allow', 'emit_summary_global' (first overflow in window), or 'drop'.
+function checkGlobalThrottle(eventType) {
+  const now = Date.now();
+  let bucket = globalBuckets.get(eventType);
+  if (!bucket || now - bucket.windowStart >= LOG_THROTTLE_WINDOW_MS) {
+    bucket = { windowStart: now, count: 0 };
+    globalBuckets.set(eventType, bucket);
+  }
+  bucket.count += 1;
+  if (bucket.count <= LOG_GLOBAL_MAX) return 'allow';
+  if (bucket.count === LOG_GLOBAL_MAX + 1) return 'emit_summary_global';
+  return 'drop';
+}
+
 // V2-03: Per-(IP + event_type) sliding-window throttle to prevent scanner/attacker log flooding.
-// Returns 'allow', 'emit_summary' (first overflow in window), or 'drop'.
+// Returns 'allow', 'emit_summary' (first overflow in window), 'emit_summary_global', or 'drop'.
 function checkThrottle(ip, eventType) {
   if (NEVER_THROTTLE_EVENTS.has(eventType)) return 'allow';
   const now = Date.now();
@@ -129,10 +149,12 @@ function checkThrottle(ip, eventType) {
     throttleBuckets.set(bucketKey, bucket);
   }
 
+  // CHANGED: per-IP check first, then the all-IPs cap for events that passed it.
   bucket.count += 1;
-  if (bucket.count <= LOG_THROTTLE_MAX) return 'allow';
-  if (bucket.count === LOG_THROTTLE_MAX + 1) return 'emit_summary';
-  return 'drop';
+  if (bucket.count > LOG_THROTTLE_MAX) {
+    return bucket.count === LOG_THROTTLE_MAX + 1 ? 'emit_summary' : 'drop';
+  }
+  return checkGlobalThrottle(eventType);
 }
 
 const insertEventTx = db.transaction((entry) => {
@@ -215,7 +237,9 @@ function logSecurityEvent(req, { event, outcome = 'info', actor = null, targetTy
     const throttleDecision = checkThrottle(ip, eventType);
     if (throttleDecision === 'drop') return;
 
-    if (throttleDecision === 'emit_summary') {
+    // CHANGED: handles both the per-IP and the global overflow summary.
+    if (throttleDecision === 'emit_summary' || throttleDecision === 'emit_summary_global') {
+      const isGlobal = throttleDecision === 'emit_summary_global';
       persistAndEmit({
         createdAt: new Date().toISOString(),
         eventType: 'LOG_RATE_LIMITED',
@@ -229,7 +253,8 @@ function logSecurityEvent(req, { event, outcome = 'info', actor = null, targetTy
         outcome: 'throttled',
         details: sanitiseDetails({
           throttledEvent: eventType,
-          limitPerWindow: LOG_THROTTLE_MAX,
+          scope: isGlobal ? 'global' : 'per_ip',
+          limitPerWindow: isGlobal ? LOG_GLOBAL_MAX : LOG_THROTTLE_MAX,
           windowSeconds: Math.round(LOG_THROTTLE_WINDOW_MS / 1000),
         }),
       });
