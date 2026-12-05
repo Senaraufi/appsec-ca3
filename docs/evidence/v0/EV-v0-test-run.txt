@@ -1,0 +1,195 @@
+✖ V0-01 passwords are stored with a salted, slow hash (238.505459ms)
+✖ V0-02 a one-character password is rejected (128.137875ms)
+✖ V0-03 login errors do not reveal whether an account exists (143.769167ms)
+✖ V0-04 repeated wrong passwords are blocked (148.969708ms)
+✖ V0-05 admin pages need a second factor (129.850042ms)
+✖ V0-06 a cookie cannot be signed with a secret from the source code (132.877458ms)
+✖ V0-07 cookie is SameSite=Strict and account pages are not cached (136.813875ms)
+✖ V0-08 session ID changes at login (162.230292ms)
+✔ V0-09 a copied cookie is rejected after logout (129.707042ms)
+✖ V0-10 changing the password ends other sessions (129.985459ms)
+✖ V0-11 the session cookie has an expiry (124.737ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 1
+ℹ fail 10
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1702.365416
+
+✖ failing tests:
+
+test at docs/evidence/v0/v0.test.js:54:1
+✖ V0-01 passwords are stored with a salted, slow hash (238.505459ms)
+  AssertionError [ERR_ASSERTION]: same password gives the same hash: 8159cef859600ffd9a319d125b3742b3056d07ff953279ab985f2f9e4ece13ce
+      at TestContext.<anonymous> (~/Desktop/Application_Security_CA/appsec-ca3/docs/evidence/v0/v0.test.js:58:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: '8159cef859600ffd9a319d125b3742b3056d07ff953279ab985f2f9e4ece13ce',
+    expected: '8159cef859600ffd9a319d125b3742b3056d07ff953279ab985f2f9e4ece13ce',
+    operator: 'notStrictEqual',
+    diff: 'simple'
+  }
+
+test at docs/evidence/v0/v0.test.js:61:1
+✖ V0-02 a one-character password is rejected (128.137875ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  302 !== 400
+  
+      at TestContext.<anonymous> (~/Desktop/Application_Security_CA/appsec-ca3/docs/evidence/v0/v0.test.js:62:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 302,
+    expected: 400,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at docs/evidence/v0/v0.test.js:65:1
+✖ V0-03 login errors do not reveal whether an account exists (143.769167ms)
+  AssertionError [ERR_ASSERTION]: responses differ
+  + actual - expected
+  ... Skipped lines
+  
+    '<!DOCTYPE html>\n' +
+      '<html lang="en">\n' +
+      '<head>\n' +
+      '  <meta charset="utf-8">\n' +
+      '  <meta name="viewport" content="width=device-width, initial-scale=1">\n' +
+  ...
+      '  <h1>Log in</h1>\n' +
+  +   '  <p class="error">Incorrect password.</p>\n' +
+  -   '  <p class="error">No account found with that email.</p>\n' +
+      '  <form method="post" action="/login">\n' +
+      '    <label>Email <input type="email" name="email" required></label>\n' +
+      '    <label>Password <input type="password" name="password" required></label>\n' +
+      '    <button>Log in</button>\n' +
+      '  </form>\n' +
+  
+      at TestContext.<anonymous> (~/Desktop/Application_Security_CA/appsec-ca3/docs/evidence/v0/v0.test.js:69:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: '<!DOCTYPE html>\n<html lang="en">\n<head>\n  <meta charset="utf-8">\n  <meta name="viewport" content="width=device-width, initial-scale=1">\n  <title>Log in · RideShare</title>\n  <link rel="stylesheet" href="/style.css">\n</head>\n<body>\n<header class="topbar">\n  <a class="brand" href="/">RideShare</a>\n  <nav>\n    \n      <a href="/login">Log in</a><a href="/register">Register</a>\n    \n  </nav>\n</header>\n<main>\n\n<div class="card narrow">\n  <h1>Log in</h1>\n  <p class="error">Incorrect password.</p>\n  <form method="post" action="/login">\n    <label>Email <input type="email" name="email" required></label>\n    <label>Password <input type="password" name="password" required></label>\n    <button>Log in</button>\n  </form>\n  <p>No account? <a href="/register">Register</a></p>\n</div>\n</main>\n</body>\n</html>\n\n',
+    expected: '<!DOCTYPE html>\n<html lang="en">\n<head>\n  <meta charset="utf-8">\n  <meta name="viewport" content="width=device-width, initial-scale=1">\n  <title>Log in · RideShare</title>\n  <link rel="stylesheet" href="/style.css">\n</head>\n<body>\n<header class="topbar">\n  <a class="brand" href="/">RideShare</a>\n  <nav>\n    \n      <a href="/login">Log in</a><a href="/register">Register</a>\n    \n  </nav>\n</header>\n<main>\n\n<div class="card narrow">\n  <h1>Log in</h1>\n  <p class="error">No account found with that email.</p>\n  <form method="post" action="/login">\n    <label>Email <input type="email" name="email" required></label>\n    <label>Password <input type="password" name="password" required></label>\n    <button>Log in</button>\n  </form>\n  <p>No account? <a href="/register">Register</a></p>\n</div>\n</main>\n</body>\n</html>\n\n',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at docs/evidence/v0/v0.test.js:72:1
+✖ V0-04 repeated wrong passwords are blocked (148.969708ms)
+  AssertionError [ERR_ASSERTION]: correct password still accepted after 20 failures
+      at TestContext.<anonymous> (~/Desktop/Application_Security_CA/appsec-ca3/docs/evidence/v0/v0.test.js:75:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 302,
+    expected: 302,
+    operator: 'notStrictEqual',
+    diff: 'simple'
+  }
+
+test at docs/evidence/v0/v0.test.js:78:1
+✖ V0-05 admin pages need a second factor (129.850042ms)
+  AssertionError [ERR_ASSERTION]: password alone opens /admin
+      at TestContext.<anonymous> (~/Desktop/Application_Security_CA/appsec-ca3/docs/evidence/v0/v0.test.js:82:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 200,
+    expected: 200,
+    operator: 'notStrictEqual',
+    diff: 'simple'
+  }
+
+test at docs/evidence/v0/v0.test.js:85:1
+✖ V0-06 a cookie cannot be signed with a secret from the source code (132.877458ms)
+  AssertionError [ERR_ASSERTION]: signature reproduced with the hard-coded secret
+      at TestContext.<anonymous> (~/Desktop/Application_Security_CA/appsec-ca3/docs/evidence/v0/v0.test.js:90:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'OKdETN4Iv+5VovOxeE6hu7cq9IBVp3/ioQjBMm+dLto',
+    expected: 'OKdETN4Iv+5VovOxeE6hu7cq9IBVp3/ioQjBMm+dLto',
+    operator: 'notStrictEqual',
+    diff: 'simple'
+  }
+
+test at docs/evidence/v0/v0.test.js:93:1
+✖ V0-07 cookie is SameSite=Strict and account pages are not cached (136.813875ms)
+  AssertionError [ERR_ASSERTION]: cookie: connect.sid=...; Path=/; HttpOnly
+      at TestContext.<anonymous> (~/Desktop/Application_Security_CA/appsec-ca3/docs/evidence/v0/v0.test.js:96:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'connect.sid=s%3AEEvzpgzbMttB9eBT2X0rGvdyn4M-qcR_.3LR0sHHP1V8tS8HvHM4Tl99tFexBUpirMZq36vaZa6s; Path=/; HttpOnly',
+    expected: /SameSite=Strict/i,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at docs/evidence/v0/v0.test.js:100:1
+✖ V0-08 session ID changes at login (162.230292ms)
+  AssertionError [ERR_ASSERTION]: victim logged in under an ID the attacker already holds
+      at TestContext.<anonymous> (~/Desktop/Application_Security_CA/appsec-ca3/docs/evidence/v0/v0.test.js:104:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'connect.sid=s%3AIpGFpF06z8sP2oW_jL0gwHjREMmOL02r.YJMuqOrdkNF6vijfgZKJAV6L%2F5K2J4gaiKJ%2BIo3z3j0',
+    expected: 'connect.sid=s%3AIpGFpF06z8sP2oW_jL0gwHjREMmOL02r.YJMuqOrdkNF6vijfgZKJAV6L%2F5K2J4gaiKJ%2BIo3z3j0',
+    operator: 'notStrictEqual',
+    diff: 'simple'
+  }
+
+test at docs/evidence/v0/v0.test.js:114:1
+✖ V0-10 changing the password ends other sessions (129.985459ms)
+  AssertionError [ERR_ASSERTION]: old session still works
+  
+  true !== false
+  
+      at TestContext.<anonymous> (~/Desktop/Application_Security_CA/appsec-ca3/docs/evidence/v0/v0.test.js:118:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at docs/evidence/v0/v0.test.js:121:1
+✖ V0-11 the session cookie has an expiry (124.737ms)
+  AssertionError [ERR_ASSERTION]: no expiry attribute
+      at TestContext.<anonymous> (~/Desktop/Application_Security_CA/appsec-ca3/docs/evidence/v0/v0.test.js:123:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'connect.sid=s%3AZ6faEWqN_ilwE2YAjetRtdWnJhc7ylph.gQmFKQstHOUYr%2FlWe9XMCeiR0YwpwRqzRB7QBVbVT0U; Path=/; HttpOnly',
+    expected: /Expires|Max-Age/i,
+    operator: 'match',
+    diff: 'simple'
+  }
